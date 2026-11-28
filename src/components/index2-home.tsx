@@ -446,7 +446,7 @@ export function TemplateFooter() {
       </div>
       <div className="cs_footer_bottom">
         <div className="container"><div className="cs_footer_bottom_in">
-          <p className="cs_footer_copyright mb-0">© {currentYear} SONAARAA. All rights reserved.</p>
+          <p className="cs_footer_copyright mb-0">© {currentYear} {site.name.toUpperCase()}. All rights reserved.</p>
           <div className="cs_footer_payments"><Image src="/assets/img/payment_logo.png" alt="Secure payment methods" width={248} height={28} /></div>
         </div></div>
       </div>
