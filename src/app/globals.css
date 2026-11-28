@@ -1545,8 +1545,15 @@ img {
   padding: 68px 8%;
 }
 
+/* Light by default on the photo's dark shading (the theme makes headings dark); a colour chosen
+   in the admin is set inline and wins. */
+.shopPromoContent .eyebrow {
+  color: #e8cf9b;
+}
+
 .shopPromoContent h2 {
   margin-top: 10px;
+  color: var(--white);
   font-family: var(--serif);
   font-size: clamp(32px, 4vw, 52px);
   font-weight: 500;

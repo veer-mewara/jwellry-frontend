@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
 import { ShopFilterForm } from "@/components/shop-filter-form";
 import { ShopMobileFilters, type FilterGroup, type FilterOption } from "@/components/shop-mobile-filters";
 import { getProductPrice } from "@/lib/pricing";
 import { getBanners, getCatalogResult } from "@/lib/catalog-api";
+import { ShopPromo } from "@/components/shop-promo";
 import { shopHeading } from "@/lib/home-showcase";
 
 export const dynamic = "force-dynamic";
@@ -170,16 +170,7 @@ export default async function ShopPage({
         {search && <p><Link className="clearFilters" href={clearSearchHref}>Clear search</Link></p>}
         <p>Use material, purity, price and availability filters to find your piece.</p>
       </div>
-      {shopBanner && <section className="shopPromo container">
-        <Image className="shopPromoDesktop" src={shopBanner.imagePath} alt={shopBanner.heading || shopBanner.name} fill sizes="(max-width: 1240px) 100vw, 1200px" />
-        {shopBanner.mobileImagePath && <Image className="shopPromoMobile" src={shopBanner.mobileImagePath} alt={shopBanner.heading || shopBanner.name} fill sizes="(max-width: 1240px) 100vw, 1200px" />}
-        <div className="shopPromoContent">
-          <span className="eyebrow">Featured collection</span>
-          <h2>{shopBanner.heading || shopBanner.name}</h2>
-          {shopBanner.copy && <p>{shopBanner.copy}</p>}
-          {shopBanner.linkUrl && <Link className="button buttonLight" href={shopBanner.linkUrl}>Explore now</Link>}
-        </div>
-      </section>}
+      {shopBanner && <ShopPromo banner={shopBanner} />}
       <div className="container shopLayout">
         <aside className="filters">
           <ShopFilterForm>
