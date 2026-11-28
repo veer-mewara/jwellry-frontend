@@ -26,11 +26,16 @@ interface ReviewsPayload {
   };
 }
 
-const STATUS_TEXT = {
-  pending: "Your review is waiting for approval. It will appear here once our team has checked it.",
+const SUBMITTED_TEXT = "Thank you! Your review has been submitted successfully.";
+
+// A pending review gets no notice: telling customers their words wait for approval undermines trust.
+const STATUS_TEXT: Record<"pending" | "approved" | "rejected", string | null> = {
+  pending: null,
   approved: "Your review is published. Thank you!",
   rejected: "Your review was not published. You can edit it and send it again.",
 };
+
+type Notice = { kind: "success" | "error"; text: string } | null;
 
 function Stars({ value, label }: { value: number; label?: string }) {
   return (
@@ -51,7 +56,7 @@ export function ProductReviews({ productId, slug }: { productId: number; slug: s
   const [formOpen, setFormOpen] = useState(false);
   const [rating, setRating] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState<Notice>(null);
 
   const load = useCallback(async (page = 1) => {
     const url = endpoint(`/products/${encodeURIComponent(slug)}/reviews?page=${page}`);
@@ -85,20 +90,20 @@ export function ProductReviews({ productId, slug }: { productId: number; slug: s
   function openForm() {
     const own = payload?.viewer.review;
     setRating(own?.rating ?? 0);
-    setMessage("");
+    setNotice(null);
     setFormOpen(true);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (rating < 1) return setMessage("Please choose a star rating.");
+    if (rating < 1) return setNotice({ kind: "error", text: "Please choose a star rating." });
     const url = endpoint("/account/reviews");
     const token = getCustomerToken();
     if (!url || !token) return;
     const form = new FormData(event.currentTarget);
 
     setSaving(true);
-    setMessage("");
+    setNotice(null);
     try {
       const { response, payload: data } = await requestJson<{ message?: string }>(url, {
         method: "POST",
@@ -113,9 +118,9 @@ export function ProductReviews({ productId, slug }: { productId: number; slug: s
       if (!response.ok) throw new Error(responseMessage(response, data));
       setFormOpen(false);
       await load();
-      setMessage(data.message || STATUS_TEXT.pending);
+      setNotice({ kind: "success", text: SUBMITTED_TEXT });
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Your review could not be saved.");
+      setNotice({ kind: "error", text: error instanceof Error ? error.message : "Your review could not be saved." });
     } finally {
       setSaving(false);
     }
@@ -167,8 +172,14 @@ export function ProductReviews({ productId, slug }: { productId: number; slug: s
       {viewer?.signed_in && !viewer.can_review && (
         <p className="muted">Only customers whose order has been delivered can review this piece.</p>
       )}
-      {viewer?.review && !formOpen && <p className="integrationNotice" role="status">{STATUS_TEXT[viewer.review.status]}</p>}
-      {message && <p className="integrationNotice" role="status">{message}</p>}
+      {viewer?.review && !formOpen && !notice && STATUS_TEXT[viewer.review.status] && (
+        <p className="integrationNotice" role="status">{STATUS_TEXT[viewer.review.status]}</p>
+      )}
+      {notice && (
+        <p className={notice.kind === "success" ? "integrationNotice isSuccess" : "integrationNotice"} role={notice.kind === "success" ? "status" : "alert"}>
+          {notice.text}
+        </p>
+      )}
       {loadError && <p className="integrationNotice" role="alert">{loadError}</p>}
 
       {formOpen && (
@@ -191,7 +202,7 @@ export function ProductReviews({ productId, slug }: { productId: number; slug: s
             Your review *
             <textarea name="body" required minLength={10} maxLength={2000} rows={5} defaultValue={viewer?.review?.body ?? ""} placeholder="How does it look and feel? How was the finish?" />
           </label>
-          <p className="muted">Reviews are checked by our team before they appear. Your first name and last initial are shown.</p>
+          <p className="muted">Your first name and last initial are shown.</p>
           <div className="reviewFormActions">
             <button className="button buttonDark" type="submit" disabled={saving}>{saving ? "Sending…" : "Submit review"}</button>
             <button className="button buttonOutline" type="button" onClick={() => setFormOpen(false)}>Cancel</button>
