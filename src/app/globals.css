@@ -2351,6 +2351,27 @@ img {
   gap: 3px;
 }
 
+.orderAmounts {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  margin-left: auto;
+  max-width: 320px;
+  font-size: 14px;
+}
+
+.orderAmounts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.orderAmountsTotal {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+}
+
 .accountOrders span:last-child {
   text-align: right;
   text-transform: capitalize;

@@ -14,6 +14,10 @@ interface OrderData {
   payment_status: string;
   email: string;
   grand_total: number | string;
+  /** Saved when the order was placed; later price changes never touch these. */
+  subtotal?: number | string;
+  shipping_total?: number | string;
+  coupon_discount?: number | string;
   created_at: string;
   items: Array<{
     id?: number;
@@ -25,7 +29,7 @@ interface OrderData {
   }>;
   timeline: Array<{ status: string; note?: string | null; created_at: string }>;
   shipment?: { courier: string | null; awb: string; tracking_url: string | null } | null;
-  /** Printable GST invoice, once it has been issued (usually when the order ships). */
+  /** Printable GST invoice, once the order has been delivered (null before, and after a cancellation or refund). */
   invoice_url?: string | null;
 }
 
@@ -43,6 +47,30 @@ function emailFromHash(): string {
 
 function formatDate(value: string) {
   return new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+}
+
+/**
+ * Items, coupon and total as saved with the order, so a total below the items is explained.
+ * Older API responses without the amounts fall back to the line totals.
+ */
+function OrderAmounts({ order }: { order: OrderData }) {
+  const total = Number(order.grand_total);
+  const items = order.subtotal !== undefined
+    ? Number(order.subtotal)
+    : order.items.reduce((sum, item) => sum + Number(item.line_total), 0);
+  const shipping = Number(order.shipping_total ?? 0);
+  const coupon = order.coupon_discount !== undefined
+    ? Number(order.coupon_discount)
+    : Math.max(0, Math.round((items + shipping - total) * 100) / 100);
+
+  return (
+    <div className="orderAmounts" role="region" aria-label="Amount">
+      <div><span>Items</span><span>{formatINR(items)}</span></div>
+      {coupon > 0 && <div><span>Coupon discount</span><span>−{formatINR(coupon)}</span></div>}
+      {shipping > 0 && <div><span>Shipping</span><span>{formatINR(shipping)}</span></div>}
+      <div className="orderAmountsTotal"><span>Order total</span><span>{formatINR(total)}</span></div>
+    </div>
+  );
 }
 
 export function OrderView({
@@ -198,6 +226,7 @@ export function OrderView({
             </div>
           ))}
         </div>
+        <OrderAmounts order={order} />
       </section>
       {order.timeline.length > 0 && (
         <section className="accountPanel">

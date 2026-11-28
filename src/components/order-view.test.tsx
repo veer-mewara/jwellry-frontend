@@ -81,3 +81,41 @@ describe("order page email", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe("order page amounts and invoice", () => {
+  function serveOrder(extra: Record<string, unknown>) {
+    fetchMock.mockImplementationOnce(() => Promise.resolve(new Response(JSON.stringify({ data: { ...order, ...extra } }), { status: 200 })));
+  }
+
+  it("shows the items, the coupon and the total, so a lower total is explained", async () => {
+    serveOrder({ subtotal: 1004, coupon_discount: 139, shipping_total: 0, grand_total: 865, items: [{ id: 1, name: "Dolfine - Female Ring", sku: "FR1", quantity: 1, unit_price: 1004, line_total: 1004 }] });
+    window.history.replaceState(null, "", "/orders/abc#email=asha%2Bgold%40example.com");
+
+    render(<OrderView uuid="abc" queryEmail="" placed={false} />);
+
+    const summary = await screen.findByRole("region", { name: "Amount" });
+    expect(summary.textContent).toContain("Items₹1,004");
+    expect(summary.textContent).toContain("Coupon discount−₹139");
+    expect(summary.textContent).toContain("Order total₹865");
+  });
+
+  it("leaves out the coupon line when there was no coupon", async () => {
+    serveOrder({ subtotal: 1000, coupon_discount: 0, shipping_total: 0, grand_total: 1000 });
+    window.history.replaceState(null, "", "/orders/abc#email=asha%2Bgold%40example.com");
+
+    render(<OrderView uuid="abc" queryEmail="" placed={false} />);
+
+    const summary = await screen.findByRole("region", { name: "Amount" });
+    expect(summary.textContent).not.toContain("Coupon");
+  });
+
+  it("offers no invoice until the API sends one (after delivery)", async () => {
+    serveOrder({ invoice_url: null });
+    window.history.replaceState(null, "", "/orders/abc#email=asha%2Bgold%40example.com");
+
+    render(<OrderView uuid="abc" queryEmail="" placed={false} />);
+
+    await screen.findByText(/JWL-1/);
+    expect(screen.queryByText(/Download invoice/)).toBeNull();
+  });
+});
