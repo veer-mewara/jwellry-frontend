@@ -71,6 +71,7 @@ interface ApiBanner {
   placement: string;
   heading: string | null;
   copy: string | null;
+  text_color?: string | null;
   image_path: string;
   mobile_image_path: string | null;
   link_url: string | null;
@@ -82,6 +83,8 @@ export interface StorefrontBanner {
   placement: string;
   heading: string | null;
   copy: string | null;
+  /** #rrggbb for the heading and short text, chosen in the admin; null keeps the theme colours. */
+  textColor: string | null;
   imagePath: string;
   mobileImagePath: string | null;
   linkUrl: string | null;
@@ -251,6 +254,7 @@ export const getBanners = cache(async (): Promise<StorefrontBanner[]> => {
       placement: banner.placement,
       heading: banner.heading,
       copy: banner.copy,
+      textColor: banner.text_color ?? null,
       imagePath: banner.image_path,
       mobileImagePath: banner.mobile_image_path,
       linkUrl: banner.link_url,

@@ -7,6 +7,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { Product } from "@/types/commerce";
 import type { StorefrontBanner, StorefrontBlogPost, StorefrontTestimonial } from "@/lib/catalog-api";
 import { formatINR, getProductPrice } from "@/lib/pricing";
+import { bannerTextStyle } from "@/lib/banner-style";
 import { useSiteSettings } from "@/components/site-settings-provider";
 import { useStore } from "@/components/store-provider";
 import { NewsletterForm } from "@/components/newsletter-form";
@@ -453,7 +454,7 @@ export function TemplateFooter() {
   );
 }
 
-function HeroSlider({ banners }: Pick<Index2HomeProps, "banners">) {
+export function HeroSlider({ banners }: Pick<Index2HomeProps, "banners">) {
   const slides = banners.filter((banner) => banner.placement === "homepage_hero");
   const [activeIndex, setActiveIndex] = useState(0);
   const slideCount = slides.length;
@@ -480,8 +481,8 @@ function HeroSlider({ banners }: Pick<Index2HomeProps, "banners">) {
         <div className="cs_hero_content"><div className="container-fluid"><div className="cs_hero_slide_in">
           <div className="cs_hero_text">
             <p className="cs_hero_label cs_fs_14">{hero?.name || "New Heirloom Collection"}</p>
-            <h1 className="cs_hero_title cs_fs_90 cs_semibold">{hero?.heading || "Timeless Elegance in Every Piece"}</h1>
-            <p className="cs_hero_subtitle cs_fs_18">{hero?.copy || "Handcrafted masterpieces with brilliant diamonds and hallmarked gold."}</p>
+            <h1 className="cs_hero_title cs_fs_90 cs_semibold" style={bannerTextStyle(hero?.textColor)}>{hero?.heading || "Timeless Elegance in Every Piece"}</h1>
+            <p className="cs_hero_subtitle cs_fs_18" style={bannerTextStyle(hero?.textColor)}>{hero?.copy || "Handcrafted masterpieces with brilliant diamonds and hallmarked gold."}</p>
             <div className="cs_hero_btns">
               <Link href={hero?.linkUrl || "/shop"} className="cs_btn_style_1 cs_primary_bg cs_white_color">Shop Now</Link>
               <Link href="/shop" className="cs_btn_style_1 cs_hero_btn_outline">Explore Collection</Link>
@@ -520,7 +521,7 @@ export function Index2Home({ banners, categories, featured, newArrivals, trendin
 
       {featured.length > 0 && <section className="cs_featured_section pb-0 cs_section_padding"><div className="container"><div className="cs_section_heading_style_1 text-center mx-auto"><h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">Best Seller</h2></div><div className="cs_grid_col_4">{featured.slice(0, 4).map((product) => <Index2ProductTile product={product} key={product.id} />)}</div></div></section>}
 
-      <section className="cs_offer_section pb-0 cs_section_padding"><div className="container"><div className="cs_product_promo_2"><div className="cs_promo_bg"><Image src={promoImage} alt={promo?.heading || "Jewellery special offer"} width={1320} height={480} sizes="100vw" /></div><div className="cs_promo_content"><span className="cs_promo_label cs_fs_22 cs_medium cs_primary_font cs_primary_color">Special Offer</span><h2 className="cs_promo_title cs_fs_36 cs_semibold"><Link href={promo?.linkUrl || "/shop"}>{promo?.heading || "Up to 20% Off"}</Link></h2><p className="cs_promo_desc cs_fs_18 mb-0">{promo?.copy || "Exclusive collection for your forever moment. Complimentary engraving."}</p><Link href={promo?.linkUrl || "/shop"} className="cs_promo_btn cs_medium">Shop Now</Link></div></div></div></section>
+      <section className="cs_offer_section pb-0 cs_section_padding"><div className="container"><div className="cs_product_promo_2"><div className="cs_promo_bg"><Image src={promoImage} alt={promo?.heading || "Jewellery special offer"} width={1320} height={480} sizes="100vw" /></div><div className="cs_promo_content"><span className="cs_promo_label cs_fs_22 cs_medium cs_primary_font cs_primary_color">Special Offer</span><h2 className="cs_promo_title cs_fs_36 cs_semibold"><Link href={promo?.linkUrl || "/shop"} style={bannerTextStyle(promo?.textColor)}>{promo?.heading || "Up to 20% Off"}</Link></h2><p className="cs_promo_desc cs_fs_18 mb-0" style={bannerTextStyle(promo?.textColor)}>{promo?.copy || "Exclusive collection for your forever moment. Complimentary engraving."}</p><Link href={promo?.linkUrl || "/shop"} className="cs_promo_btn cs_medium">Shop Now</Link></div></div></div></section>
 
       {allNew.length > 0 && <section className="cs_new_collection pb-0 cs_section_padding"><div className="container"><div className="cs_section_heading_style_1 text-center mx-auto"><h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">New Collection</h2></div><div className="cs_grid_col_4">{allNew.slice(0, 3).map((product) => <Index2ProductTile product={product} key={product.id} />)}<article className="cs_product_style_1 cs_card_banner"><Link href="/shop" className="cs_card_banner_link"><div className="cs_promo_bg"><Image src="/assets/img/product-img-41.jpg" alt="Special celebrations" width={560} height={560} /></div><div className="cs_card_banner_content"><h3 className="cs_card_banner_title cs_fs_22 cs_medium">Special Celebrations</h3><p className="cs_card_banner_sub cs_fs_18">15% Off</p><span className="cs_card_banner_btn cs_medium">Shop Now</span></div></Link></article>{allNew.slice(3, 6).map((product) => <Index2ProductTile product={product} key={product.id} />)}</div></div></section>}
 
