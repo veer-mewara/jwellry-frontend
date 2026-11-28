@@ -10,7 +10,8 @@ import {
 } from "react";
 import type { CartLine, Product } from "@/types/commerce";
 import { getProductPrice } from "@/lib/pricing";
-import { ACCOUNT_TOKEN_KEY } from "@/lib/account";
+import { ACCOUNT_TOKEN_KEY, isCustomerLoggedIn } from "@/lib/account";
+import { promptSignIn } from "@/lib/sign-in-prompt";
 import { ORDER_EMAILS_KEY } from "@/lib/orders";
 import { firstImage, productImages } from "@/lib/product-image";
 
@@ -381,6 +382,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [cart]);
 
   const toggleWishlist = useCallback((productId: number) => {
+    // Liking a piece is for signed-in customers; others are asked to sign in first.
+    if (!isCustomerLoggedIn()) {
+      void promptSignIn("Sign in to save pieces to your wishlist.");
+      return;
+    }
     setWishlist((current) =>
       current.includes(productId)
         ? current.filter((id) => id !== productId)
