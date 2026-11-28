@@ -1,5 +1,6 @@
 import { Index2Home } from "@/components/index2-home";
 import { getBanners, getBlogPosts, getCatalog, getTestimonials } from "@/lib/catalog-api";
+import { collectionsFromCatalog } from "@/lib/home-showcase";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,7 @@ export default async function HomePage() {
     <Index2Home
       banners={banners}
       categories={Array.from(categoryMap.values())}
+      collections={collectionsFromCatalog(catalog)}
       featured={catalog.filter((product) => product.featured).slice(0, 4)}
       newArrivals={catalog.filter((product) => product.newArrival).slice(0, 6)}
       trending={catalog.filter((product) => product.bestSeller).slice(0, 3)}

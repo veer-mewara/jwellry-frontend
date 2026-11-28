@@ -18,6 +18,7 @@ export interface Product {
   categoryImage?: string | null;
   collection: string;
   collectionSlug?: string | null;
+  collectionImage?: string | null;
   metal: Metal;
   purity: Purity;
   grossWeight: number;

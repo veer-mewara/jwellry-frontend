@@ -6,6 +6,7 @@ import { ShopFilterForm } from "@/components/shop-filter-form";
 import { ShopMobileFilters, type FilterGroup, type FilterOption } from "@/components/shop-mobile-filters";
 import { getProductPrice } from "@/lib/pricing";
 import { getBanners, getCatalogResult } from "@/lib/catalog-api";
+import { shopHeading } from "@/lib/home-showcase";
 
 export const dynamic = "force-dynamic";
 
@@ -165,15 +166,7 @@ export default async function ShopPage({
     <div className="pageShell">
       <div className="pageIntro container">
         <span className="eyebrow">The collection</span>
-        <h1>
-          {search
-            ? <>Results for “{search}”</>
-            : category
-              ? visibleCategories.find((item) => item.slug === category)?.name || "Fine jewellery"
-              : onlyNew
-                ? "New arrivals"
-                : "Fine jewellery"}
-        </h1>
+        <h1>{shopHeading({ search, category, collection, onlyNew, categories: visibleCategories, collections: visibleCollections })}</h1>
         {search && <p><Link className="clearFilters" href={clearSearchHref}>Clear search</Link></p>}
         <p>Use material, purity, price and availability filters to find your piece.</p>
       </div>

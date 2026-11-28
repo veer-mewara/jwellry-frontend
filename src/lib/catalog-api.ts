@@ -16,7 +16,7 @@ interface ApiProduct {
   summary: string | null;
   description: string | null;
   category: { name: string; slug: ProductCategory; image_path: string | null } | null;
-  collection: { name: string; slug: string } | null;
+  collection: { name: string; slug: string; image_path?: string | null } | null;
   metal: Metal;
   purity: Purity;
   gross_weight: number;
@@ -125,6 +125,7 @@ function mapProduct(item: ApiProduct): Product {
     categoryImage: item.category?.image_path,
     collection: item.collection?.name || "",
     collectionSlug: item.collection?.slug,
+    collectionImage: item.collection?.image_path ?? null,
     metal: item.metal,
     purity: item.purity,
     grossWeight: item.gross_weight,

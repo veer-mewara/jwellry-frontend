@@ -12,6 +12,8 @@ import { useSiteSettings } from "@/components/site-settings-provider";
 import { useStore } from "@/components/store-provider";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { CategoryCarousel } from "@/components/category-carousel";
+import { CollectionShowcase } from "@/components/collection-showcase";
+import type { CollectionCard } from "@/lib/home-showcase";
 
 interface CategoryCard {
   slug: string;
@@ -23,6 +25,8 @@ interface CategoryCard {
 interface Index2HomeProps {
   banners: StorefrontBanner[];
   categories: CategoryCard[];
+  /** Active collections that have pieces; optional so older callers keep working. */
+  collections?: CollectionCard[];
   featured: Product[];
   newArrivals: Product[];
   trending: Product[];
@@ -495,7 +499,7 @@ export function HeroSlider({ banners }: Pick<Index2HomeProps, "banners">) {
   );
 }
 
-export function Index2Home({ banners, categories, featured, newArrivals, trending, journal, testimonials }: Index2HomeProps) {
+export function Index2Home({ banners, categories, collections = [], featured, newArrivals, trending, journal, testimonials }: Index2HomeProps) {
   const site = useSiteSettings();
   const promo = banners.find((banner) => banner.placement === "homepage_promo");
   const promoImage = promo?.imagePath || "/assets/img/offer-banner-1.jpg";
@@ -510,6 +514,8 @@ export function Index2Home({ banners, categories, featured, newArrivals, trendin
         <div className="cs_section_heading_style_1 text-center mx-auto"><h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">Shop by Category</h2></div>
         <CategoryCarousel categories={categories.slice(0, 12)} />
       </div></section>}
+
+      <CollectionShowcase collections={collections.slice(0, 6)} />
 
       <section id="our-story" className="cs_about_style_1 pb-0 cs_section_padding" style={{ scrollMarginTop: "90px" }}><div className="container"><div className="cs_about_in">
         <div className="cs_about_thumb"><Image src="/assets/img/about-1.png" alt="Handcrafted jewellery" width={662} height={738} /></div>
