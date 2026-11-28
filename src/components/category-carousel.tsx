@@ -18,12 +18,11 @@ const SWIPE_PX = 40;
  * "Shop by Category" as a 3D cover-flow: the chosen category sits large in the middle, the
  * neighbours shrink and turn away on both sides, and the list wraps round. Arrows, swipes and
  * tapping a side card bring it to the middle; tapping the middle card opens that category.
+ *
+ * Each category is shown once, however few there are: repeating them to fill both sides made
+ * shoppers think something was wrong. With few categories one side simply has fewer cards.
  */
-export function CategoryCarousel({ categories: list }: { categories: CategorySlide[] }) {
-  // With 2-4 categories the list is repeated so both sides of the middle card are filled.
-  const categories = list.length > 1 && list.length < 2 * VISIBLE_SIDE + 1
-    ? Array.from({ length: Math.ceil((2 * VISIBLE_SIDE + 1) / list.length) }, () => list).flat()
-    : list;
+export function CategoryCarousel({ categories }: { categories: CategorySlide[] }) {
   const [active, setActive] = useState(0);
   const swipeStart = useRef<number | null>(null);
   // A drag ends with a click on the card under the pointer; that click must not undo the swipe.
