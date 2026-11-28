@@ -4165,3 +4165,98 @@ textarea.form-input-contact {
 .filterSheetPane .priceRange {
   padding: 18px 16px;
 }
+
+/* Opening a product: a turning, glinting gem over a shimmering outline of the page. */
+.productLoading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 48px;
+  padding-top: 170px;
+  padding-bottom: 80px;
+}
+
+.productLoadingGallery {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f6f1ea;
+  color: #b8962e;
+}
+
+.productLoadingGem {
+  display: block;
+  animation: productGemTurn 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 0 rgba(184, 150, 46, 0));
+}
+
+.productLoadingText {
+  padding: 0 24px;
+  text-align: center;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 18px;
+  color: var(--muted, #716963);
+}
+
+.productLoadingDetails {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding-top: 20px;
+}
+
+.productLoadingLine,
+.productLoadingGallery::after {
+  background: linear-gradient(90deg, #efe8de 0%, #f9f5ef 45%, #efe8de 90%);
+  background-size: 200% 100%;
+  animation: productShimmer 1.4s linear infinite;
+}
+
+.productLoadingLine {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+}
+
+.productLoadingShort { width: 30%; }
+.productLoadingTitle { width: 80%; height: 34px; }
+.productLoadingPrice { width: 40%; height: 24px; margin-bottom: 10px; }
+.productLoadingButton { width: 55%; height: 48px; margin-top: 14px; border-radius: 4px; }
+
+.productLoadingGallery::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  content: "";
+}
+
+@keyframes productGemTurn {
+  0%, 100% { transform: rotateY(0deg) scale(1); filter: drop-shadow(0 0 0 rgba(184, 150, 46, 0)); }
+  50% { transform: rotateY(180deg) scale(1.08); filter: drop-shadow(0 0 12px rgba(184, 150, 46, 0.55)); }
+}
+
+@keyframes productShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (max-width: 749px) {
+  .productLoading {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-top: 110px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .productLoadingGem,
+  .productLoadingLine,
+  .productLoadingGallery::after {
+    animation: none;
+  }
+}
