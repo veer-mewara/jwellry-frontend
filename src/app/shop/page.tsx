@@ -5,6 +5,8 @@ import { ShopFilterForm } from "@/components/shop-filter-form";
 import { ShopMobileFilters, type FilterGroup, type FilterOption } from "@/components/shop-mobile-filters";
 import { getProductPrice } from "@/lib/pricing";
 import { getBanners, getCatalogResult } from "@/lib/catalog-api";
+import { inPriceRange, priceBounds, readPriceParam } from "@/lib/price-range";
+import { PriceRangeSlider } from "@/components/price-range-slider";
 import { ShopPromo } from "@/components/shop-promo";
 import { shopHeading } from "@/lib/home-showcase";
 
@@ -42,13 +44,6 @@ const PURITY_OPTIONS: FilterOption[] = [
   { value: "925", label: "925 Silver" },
   { value: "950", label: "950 Platinum" },
 ];
-const PRICE_OPTIONS: FilterOption[] = [
-  { value: "", label: "Any price" },
-  { value: "10000", label: "Up to ₹10,000" },
-  { value: "30000", label: "Up to ₹30,000" },
-  { value: "75000", label: "Up to ₹75,000" },
-  { value: "150000", label: "Up to ₹1,50,000" },
-];
 
 function one(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -69,7 +64,6 @@ export default async function ShopPage({
   const metal = one(query.metal) || "";
   const purity = one(query.purity) || "";
   const availability = one(query.availability);
-  const maxPrice = Number(one(query.maxPrice)) || 0;
   const onlyNew = one(query.new) === "true";
   const search = (one(query.search) || "").trim().slice(0, 100);
   const sort = one(query.sort) || "";
@@ -112,8 +106,11 @@ export default async function ShopPage({
     }] : []),
     { name: "metal", label: "Metal", value: metal, options: METAL_OPTIONS },
     { name: "purity", label: "Purity", value: purity, options: PURITY_OPTIONS },
-    { name: "maxPrice", label: "Maximum price", value: maxPrice ? String(maxPrice) : "", options: PRICE_OPTIONS },
   ];
+  // The Price slider spans the prices on sale; minPrice / maxPrice come from the address.
+  const bounds = priceBounds(products.map((product) => getProductPrice(product).total));
+  const minPrice = bounds ? readPriceParam(one(query.minPrice), bounds) : null;
+  const maxPrice = bounds ? readPriceParam(one(query.maxPrice), bounds) : null;
 
   const searchTerm = normalise(search);
   const filtered = products.filter((product) => {
@@ -124,7 +121,7 @@ export default async function ShopPage({
       (!metal || product.metal === metal) &&
       (!purity || product.purity === purity) &&
       (!availability || availability !== "in-stock" || product.stock > 0) &&
-      (!maxPrice || price <= maxPrice) &&
+      inPriceRange(price, minPrice, maxPrice) &&
       (!onlyNew || product.newArrival) &&
       (!searchTerm ||
         normalise(`${product.name} ${product.sku} ${product.categoryName}`).includes(searchTerm))
@@ -189,6 +186,7 @@ export default async function ShopPage({
                 </select>
               </div>
             ))}
+            {bounds && <div className="filterGroup"><PriceRangeSlider bounds={bounds} min={minPrice} max={maxPrice} /></div>}
             <label className="checkFilter">
               <input
                 type="checkbox"
@@ -203,7 +201,7 @@ export default async function ShopPage({
           </ShopFilterForm>
         </aside>
         <section className="shopResults">
-          <ShopMobileFilters groups={filterGroups} search={search} inStock={availability === "in-stock"} onlyNew={onlyNew} />
+          <ShopMobileFilters groups={filterGroups} search={search} inStock={availability === "in-stock"} onlyNew={onlyNew} price={bounds ? { bounds, min: minPrice, max: maxPrice } : null} />
           <div className="resultsBar">
             <span>{filtered.length} {filtered.length === 1 ? "piece" : "pieces"}{totalPages > 1 ? ` · page ${page} of ${totalPages}` : ""}</span>
             <span>Prices include GST</span>

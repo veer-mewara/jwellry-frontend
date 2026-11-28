@@ -2,6 +2,8 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { PriceRangeSlider, type PriceRange } from "@/components/price-range-slider";
+import type { PriceBounds } from "@/lib/price-range";
 
 export interface FilterOption {
   value: string;
@@ -17,6 +19,7 @@ export interface FilterGroup {
 }
 
 const AVAILABILITY_TAB = "availability";
+const PRICE_TAB = "price";
 
 /**
  * Phones and tablets: a search box above the products and a "Filter | Sort By" bar fixed to the
@@ -28,11 +31,14 @@ export function ShopMobileFilters({
   search: currentSearch,
   inStock: currentInStock,
   onlyNew,
+  price = null,
 }: {
   groups: FilterGroup[];
   search: string;
   inStock: boolean;
   onlyNew: boolean;
+  /** The price slider's range and the current choice; null hides the Price tab. */
+  price?: { bounds: PriceBounds; min: number | null; max: number | null } | null;
 }) {
   const router = useRouter();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -45,8 +51,13 @@ export function ShopMobileFilters({
   const [values, setValues] = useState<Record<string, string>>(current);
   const [inStock, setInStock] = useState(currentInStock);
   const [search, setSearch] = useState(currentSearch);
+  const currentPrice: PriceRange = { min: price?.min ?? null, max: price?.max ?? null };
+  const [priceRange, setPriceRange] = useState<PriceRange>(currentPrice);
+  // Remounts the slider after "Clear All" so its handles go back to the ends.
+  const [sliderKey, setSliderKey] = useState(0);
 
-  const activeCount = filterGroups.filter((group) => group.value).length + (currentInStock ? 1 : 0);
+  const activeCount = filterGroups.filter((group) => group.value).length + (currentInStock ? 1 : 0)
+    + (currentPrice.min !== null || currentPrice.max !== null ? 1 : 0);
 
   useEffect(() => {
     if (!sheet) return;
@@ -65,11 +76,13 @@ export function ShopMobileFilters({
   }, [sheet]);
 
   /** Same address the desktop form builds. */
-  function shopHref(chosen: Record<string, string>, stock: boolean, searchText: string) {
+  function shopHref(chosen: Record<string, string>, stock: boolean, searchText: string, range: PriceRange = currentPrice) {
     const params = new URLSearchParams();
     if (onlyNew) params.set("new", "true");
     if (searchText) params.set("search", searchText);
     groups.forEach((group) => chosen[group.name] && params.set(group.name, chosen[group.name]));
+    if (range.min !== null) params.set("minPrice", String(range.min));
+    if (range.max !== null) params.set("maxPrice", String(range.max));
     if (stock) params.set("availability", "in-stock");
     const qs = params.toString();
     return qs ? `/shop?${qs}` : "/shop";
@@ -79,12 +92,13 @@ export function ShopMobileFilters({
     openerRef.current = event.currentTarget;
     setValues(current);
     setInStock(currentInStock);
+    setPriceRange(currentPrice);
     setSheet(kind);
   }
 
   function apply() {
     setSheet(null);
-    router.push(shopHref(values, inStock, currentSearch));
+    router.push(shopHref(values, inStock, currentSearch, priceRange));
   }
 
   function chooseSort(value: string) {
@@ -95,6 +109,8 @@ export function ShopMobileFilters({
   function clearAll() {
     setValues({ ...Object.fromEntries(filterGroups.map((group) => [group.name, ""])), sort: current.sort ?? "" });
     setInStock(false);
+    setPriceRange({ min: null, max: null });
+    setSliderKey((key) => key + 1);
   }
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -172,6 +188,7 @@ export function ShopMobileFilters({
             <div className="filterSheetBody">
               <div className="filterSheetTabs" role="tablist" aria-orientation="vertical">
                 {[...filterGroups.map((group) => ({ name: group.name, label: group.label, chosen: Boolean(values[group.name]) })),
+                  ...(price ? [{ name: PRICE_TAB, label: "Price", chosen: priceRange.min !== null || priceRange.max !== null }] : []),
                   { name: AVAILABILITY_TAB, label: "In stock only", chosen: inStock }].map((item) => (
                   <button
                     key={item.name}
@@ -188,6 +205,9 @@ export function ShopMobileFilters({
               </div>
 
               <div className="filterSheetPane" role="tabpanel">
+                {tab === PRICE_TAB && price ? (
+                  <PriceRangeSlider key={sliderKey} bounds={price.bounds} min={priceRange.min} max={priceRange.max} onChange={setPriceRange} />
+                ) : (
                 <div className="sheetOptions">
                   {shownGroup ? shownGroup.options.map((option) => (
                     <label className="sheetOption" key={option.value || "all"}>
@@ -206,6 +226,7 @@ export function ShopMobileFilters({
                     </label>
                   )}
                 </div>
+                )}
               </div>
             </div>
 
