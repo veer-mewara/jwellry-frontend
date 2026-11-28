@@ -30,7 +30,7 @@ export default async function ContactPage() {
             <div className="contact-info">
               <div>
                 <h2>Let&apos;s talk.</h2>
-                <p>Whether you have a question about our pieces, need help with an order, or just want to say hello, our team is always ready to assist.</p>
+                <p>Whether you&apos;re looking for the perfect piece, have questions about our jewelry, or need assistance with an order, we&apos;re here to help. Our team is always happy to assist you.</p>
                 
                 <div className="info-item">
                   <i className="ri-map-pin-line"></i>

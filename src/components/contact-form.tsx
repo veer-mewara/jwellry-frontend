@@ -2,6 +2,8 @@
 
 import { useState, FormEvent } from "react";
 
+const THANK_YOU = "Thank you for reaching out to us. We truly appreciate your interest and look forward to assisting you. Our team will be in touch with you shortly.";
+
 export function ContactForm() {
   const [status, setStatus] = useState({ loading: false, message: "" });
 
@@ -24,8 +26,11 @@ export function ContactForm() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || "Failed to send message");
       
-      setStatus({ loading: false, message: result.message });
+      setStatus({ loading: false, message: "" });
       form.reset();
+      // A styled popup, not a browser alert; failures stay under the form so they can be fixed.
+      const { default: Swal } = await import("sweetalert2");
+      void Swal.fire({ icon: "success", title: "Message sent", text: THANK_YOU, confirmButtonText: "Close", confirmButtonColor: "#201b18" });
     } catch (error) {
       setStatus({ loading: false, message: error instanceof Error ? error.message : "Failed to send message" });
     }
@@ -58,7 +63,7 @@ export function ContactForm() {
                 <button type="submit" className="submit-btn-contact" disabled={status.loading}>
                   {status.loading ? "Sending..." : <>Send Message <i className="ri-arrow-right-line"></i></>}
                 </button>
-                {status.message && <p className="integrationNotice mt-4" style={{ marginTop: "1rem" }} role="status">{status.message}</p>}
+                {status.message && <p className="integrationNotice mt-4" style={{ marginTop: "1rem" }} role="alert">{status.message}</p>}
               </form>
             </div>
   );
