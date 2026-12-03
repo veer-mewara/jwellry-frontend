@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { SETTINGS_TAG } from "@/lib/cache-tags";
 import { siteConfig } from "@/lib/site";
 
 // Shape served by GET /api/settings/public. Every value may be null.
@@ -88,7 +89,8 @@ async function fetchPublicSettings(): Promise<ApiPublicSettings | null> {
     const response = await fetch(`${base}/api/settings/public`, {
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      next: { revalidate: REVALIDATE_SECONDS },
+      // Admin → Settings changes expire this at once (POST /api/revalidate); the time limit is the fallback.
+      next: { revalidate: REVALIDATE_SECONDS, tags: [SETTINGS_TAG] },
     });
     if (!response.ok) return null;
     const payload: unknown = await response.json();

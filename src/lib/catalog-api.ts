@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { CATALOG_TAG } from "@/lib/cache-tags";
 import { productImages } from "@/lib/product-image";
 import type {
   Metal,
@@ -171,7 +172,8 @@ function apiUrl(path: string) {
 const CATALOG_PAGE_SIZE = 500;
 const CATALOG_MAX_PAGES = 20;
 // Cached in the Next data cache so /shop (force-dynamic) does not refetch the
-// whole catalogue from the API on every request.
+// whole catalogue from the API on every request. Admin changes expire it at once
+// through the catalog tag (POST /api/revalidate); the time limit is the fallback.
 const CATALOG_REVALIDATE_SECONDS = 60;
 
 export interface CatalogResult {
@@ -190,7 +192,7 @@ export const getCatalogResult = cache(async (): Promise<CatalogResult> => {
       const response = await fetch(`${base}?per_page=${CATALOG_PAGE_SIZE}&page=${page}`, {
         headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(8000),
-        next: { revalidate: CATALOG_REVALIDATE_SECONDS },
+        next: { revalidate: CATALOG_REVALIDATE_SECONDS, tags: [CATALOG_TAG] },
       });
       if (!response.ok) {
         if (page > 1) {

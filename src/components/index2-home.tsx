@@ -5,7 +5,11 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { Product } from "@/types/commerce";
-import type { StorefrontBanner, StorefrontBlogPost, StorefrontTestimonial } from "@/lib/catalog-api";
+import type {
+  StorefrontBanner,
+  StorefrontBlogPost,
+  StorefrontTestimonial,
+} from "@/lib/catalog-api";
 import { formatINR, getProductPrice } from "@/lib/pricing";
 import { bannerTextStyle } from "@/lib/banner-style";
 import { useSiteSettings } from "@/components/site-settings-provider";
@@ -38,9 +42,18 @@ interface Index2HomeProps {
 export function ProductRating({ rating }: { rating?: Product["rating"] }) {
   if (!rating?.count || rating.average === null) return null;
   return (
-    <div className="productRatingRow" title={`${rating.average} out of 5 from ${rating.count} review${rating.count === 1 ? "" : "s"}`}>
-      <div className="cs_rating" aria-label={`Rated ${rating.average} out of 5`}>
-        <div className="cs_rating_percentage" style={{ width: `${(rating.average / 5) * 100}%` }} />
+    <div
+      className="productRatingRow"
+      title={`${rating.average} out of 5 from ${rating.count} review${rating.count === 1 ? "" : "s"}`}
+    >
+      <div
+        className="cs_rating"
+        aria-label={`Rated ${rating.average} out of 5`}
+      >
+        <div
+          className="cs_rating_percentage"
+          style={{ width: `${(rating.average / 5) * 100}%` }}
+        />
       </div>
       <span>({rating.count})</span>
     </div>
@@ -57,53 +70,113 @@ const FALLBACK_TESTIMONIAL: StorefrontTestimonial = {
 };
 
 /** "What Our Customers Say": active testimonials from the admin, one at a time with arrows and dots. */
-function TestimonialsSection({ testimonials }: { testimonials: StorefrontTestimonial[] }) {
+function TestimonialsSection({
+  testimonials,
+}: {
+  testimonials: StorefrontTestimonial[];
+}) {
   const items = testimonials.length ? testimonials : [FALLBACK_TESTIMONIAL];
   const [index, setIndex] = useState(0);
   const current = items[index % items.length];
-  const go = (step: number) => setIndex((value) => (value + step + items.length) % items.length);
+  const go = (step: number) =>
+    setIndex((value) => (value + step + items.length) % items.length);
 
   useEffect(() => {
     if (items.length < 2) return;
-    const timer = window.setInterval(() => setIndex((value) => (value + 1) % items.length), 8000);
+    const timer = window.setInterval(
+      () => setIndex((value) => (value + 1) % items.length),
+      8000,
+    );
     return () => window.clearInterval(timer);
   }, [items.length]);
 
   return (
-    <section className="cs_testimonial_section pb-0 cs_section_padding" aria-roledescription="carousel" aria-label="Customer testimonials">
+    <section
+      className="cs_testimonial_section pb-0 cs_section_padding"
+      aria-roledescription="carousel"
+      aria-label="Customer testimonials"
+    >
       <div className="container">
         <div className="cs_section_heading_style_1 text-center mx-auto">
-          <h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">What Our Customers Say</h2>
+          <h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">
+            What Our Customers Say
+          </h2>
         </div>
         <div className="cs_testimonial_style_1">
           <div className="cs_testimonial_thumb cs_testimonial_thumb_left">
-            <Image src={current.photoPath || "/assets/img/testimonial-1.jpg"} alt={current.photoPath ? current.name : "Happy customer"} width={360} height={450} />
+            <Image
+              src={current.photoPath || "/assets/img/testimonial-1.jpg"}
+              alt={current.photoPath ? current.name : "Happy customer"}
+              width={360}
+              height={450}
+            />
           </div>
           <div className="cs_testimonial_body" aria-live="polite">
-            <span className="cs_testimonial_quote"><Image src="/assets/img/icons/quote.svg" alt="" width={45} height={38} /></span>
+            <span className="cs_testimonial_quote">
+              <Image
+                src="/assets/img/icons/quote.svg"
+                alt=""
+                width={45}
+                height={38}
+              />
+            </span>
             {current.rating ? (
-              <div className="cs_rating testimonialStars" aria-label={`${current.rating} out of 5 stars`}>
-                <div className="cs_rating_percentage" style={{ width: `${(current.rating / 5) * 100}%` }} />
+              <div
+                className="cs_rating testimonialStars"
+                aria-label={`${current.rating} out of 5 stars`}
+              >
+                <div
+                  className="cs_rating_percentage"
+                  style={{ width: `${(current.rating / 5) * 100}%` }}
+                />
               </div>
             ) : null}
             <blockquote>&quot;{current.body}&quot;</blockquote>
             <p className="cs_testimonial_name cs_medium cs_primary_color mb-0">
-              {current.name}{current.location ? <span className="testimonialLocation">, {current.location}</span> : null}
+              {current.name}
+              {current.location ? (
+                <span className="testimonialLocation">
+                  , {current.location}
+                </span>
+              ) : null}
             </p>
             {items.length > 1 && (
               <div className="testimonialNav">
-                <button type="button" onClick={() => go(-1)} aria-label="Previous testimonial"><i className="ri-arrow-left-s-line" /></button>
+                <button
+                  type="button"
+                  onClick={() => go(-1)}
+                  aria-label="Previous testimonial"
+                >
+                  <i className="ri-arrow-left-s-line" />
+                </button>
                 <div className="testimonialDots">
                   {items.map((item, dot) => (
-                    <button key={item.id} type="button" onClick={() => setIndex(dot)} aria-label={`Show testimonial ${dot + 1}`} aria-current={dot === index % items.length} />
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setIndex(dot)}
+                      aria-label={`Show testimonial ${dot + 1}`}
+                      aria-current={dot === index % items.length}
+                    />
                   ))}
                 </div>
-                <button type="button" onClick={() => go(1)} aria-label="Next testimonial"><i className="ri-arrow-right-s-line" /></button>
+                <button
+                  type="button"
+                  onClick={() => go(1)}
+                  aria-label="Next testimonial"
+                >
+                  <i className="ri-arrow-right-s-line" />
+                </button>
               </div>
             )}
           </div>
           <div className="cs_testimonial_thumb cs_testimonial_thumb_right">
-            <Image src="/assets/img/testimonial-2.jpg" alt="" width={360} height={450} />
+            <Image
+              src="/assets/img/testimonial-2.jpg"
+              alt=""
+              width={360}
+              height={450}
+            />
           </div>
         </div>
       </div>
@@ -126,22 +199,22 @@ export function Index2ProductTile({ product }: { product: Product }) {
     import("sweetalert2").then(({ default: Swal }) => {
       Swal.fire({
         toast: true,
-        position: 'bottom',
-        icon: 'success',
-        title: 'Added to your bag!',
+        position: "bottom",
+        icon: "success",
+        title: "Added to your bag!",
         showConfirmButton: false,
         timer: 3000,
         timerProgressBar: true,
-        background: '#201611',
-        color: '#ded4ca',
-        iconColor: '#a87932',
+        background: "#201611",
+        color: "#ded4ca",
+        iconColor: "#a87932",
         customClass: {
-          popup: 'premium-toast'
+          popup: "premium-toast",
         },
         didOpen: (toast) => {
           toast.onmouseenter = Swal.stopTimer;
           toast.onmouseleave = Swal.resumeTimer;
-        }
+        },
       });
     });
   }
@@ -172,7 +245,9 @@ export function Index2ProductTile({ product }: { product: Product }) {
         {(product.newArrival || product.discountPercentage > 0) && (
           <div className="cs_product_badges">
             <span className="cs_product_badge cs_accent_bg cs_fs_12 cs_white_color">
-              {product.newArrival ? "New" : `${product.discountPercentage}% Off`}
+              {product.newArrival
+                ? "New"
+                : `${product.discountPercentage}% Off`}
             </span>
           </div>
         )}
@@ -189,14 +264,22 @@ export function Index2ProductTile({ product }: { product: Product }) {
         <div className="cs_action_btns cs_center">
           <button
             type="button"
-            className={wished ? "cs_product_action cs_action_selected" : "cs_product_action"}
+            className={
+              wished
+                ? "cs_product_action cs_action_selected"
+                : "cs_product_action"
+            }
             onClick={() => toggleWishlist(product.id)}
             aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
             aria-pressed={wished}
           >
             <i className={wished ? "ri-heart-3-fill" : "ri-heart-3-line"} />
           </button>
-          <Link className="cs_product_action" href={`/products/${product.slug}`} aria-label={`View ${product.name}`}>
+          <Link
+            className="cs_product_action"
+            href={`/products/${product.slug}`}
+            aria-label={`View ${product.name}`}
+          >
             <i className="ri-eye-line" />
           </Link>
           <button
@@ -204,9 +287,15 @@ export function Index2ProductTile({ product }: { product: Product }) {
             className="cs_product_action"
             onClick={addProduct}
             disabled={product.stock === 0}
-            aria-label={product.stock === 0 ? "Out of stock" : `Add ${product.name} to cart`}
+            aria-label={
+              product.stock === 0
+                ? "Out of stock"
+                : `Add ${product.name} to cart`
+            }
           >
-            <i className={added ? "ri-check-line" : "ri-shopping-cart-2-line"} />
+            <i
+              className={added ? "ri-check-line" : "ri-shopping-cart-2-line"}
+            />
           </button>
         </div>
       </div>
@@ -215,7 +304,9 @@ export function Index2ProductTile({ product }: { product: Product }) {
           <Link href={`/products/${product.slug}`}>{product.name}</Link>
         </h3>
         <ProductRating rating={product.rating} />
-        <p className="cs_product_price cs_primary_color mb-0">{formatINR(price)}</p>
+        <p className="cs_product_price cs_primary_color mb-0">
+          {formatINR(price)}
+        </p>
         <div className="tileBuyRow">
           <span className="tilePrice">{formatINR(price)}</span>
           <button
@@ -223,12 +314,18 @@ export function Index2ProductTile({ product }: { product: Product }) {
             className="tileAdd"
             onClick={addProduct}
             disabled={product.stock === 0}
-            aria-label={product.stock === 0 ? "Out of stock" : `Add ${product.name} to cart`}
+            aria-label={
+              product.stock === 0
+                ? "Out of stock"
+                : `Add ${product.name} to cart`
+            }
           >
             <i className={added ? "ri-check-line" : "ri-add-line"} />
           </button>
         </div>
-        {product.discountPercentage > 0 && <p className="tileOffer">Flat {product.discountPercentage}% off</p>}
+        {product.discountPercentage > 0 && (
+          <p className="tileOffer">Flat {product.discountPercentage}% off</p>
+        )}
       </div>
     </article>
   );
@@ -239,35 +336,45 @@ interface NavItem {
   label: string;
 }
 
-function TemplateNavList({ setMenuOpen, navItems }: { setMenuOpen: (open: boolean) => void; navItems: NavItem[] }) {
+function TemplateNavList({
+  setMenuOpen,
+  navItems,
+}: {
+  setMenuOpen: (open: boolean) => void;
+  navItems: NavItem[];
+}) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   return (
     <ul className="cs_nav_list cs_mp_0">
       {navItems.map((item) => {
-        const itemPath = item.href.split('?')[0];
-        const itemQuery = item.href.includes('?') ? new URLSearchParams(item.href.split('?')[1]) : new URLSearchParams();
-        
+        const itemPath = item.href.split("?")[0];
+        const itemQuery = item.href.includes("?")
+          ? new URLSearchParams(item.href.split("?")[1])
+          : new URLSearchParams();
+
         let isActive = false;
         if (item.href === "/") {
           isActive = pathname === "/";
         } else {
           isActive = pathname === itemPath;
           if (isActive && itemQuery.toString()) {
-             // If item has a specific query param (e.g. new=true), ensure it matches
-             for (const [key, value] of Array.from(itemQuery.entries())) {
-               if (searchParams?.get(key) !== value) {
-                 isActive = false;
-                 break;
-               }
-             }
+            // If item has a specific query param (e.g. new=true), ensure it matches
+            for (const [key, value] of Array.from(itemQuery.entries())) {
+              if (searchParams?.get(key) !== value) {
+                isActive = false;
+                break;
+              }
+            }
           }
         }
-        
+
         return (
           <li className={isActive ? "cs_active" : ""} key={item.href}>
-            <Link href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>
+            <Link href={item.href} onClick={() => setMenuOpen(false)}>
+              {item.label}
+            </Link>
           </li>
         );
       })}
@@ -284,8 +391,13 @@ export function TemplateHeader() {
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = new FormData(event.currentTarget).get("search")?.toString().trim();
-    window.location.assign(value ? `/shop?search=${encodeURIComponent(value)}` : "/shop");
+    const value = new FormData(event.currentTarget)
+      .get("search")
+      ?.toString()
+      .trim();
+    window.location.assign(
+      value ? `/shop?search=${encodeURIComponent(value)}` : "/shop",
+    );
   }
 
   const navItems: NavItem[] = [
@@ -303,19 +415,48 @@ export function TemplateHeader() {
         <div className="container-fluid">
           <div className="cs_topbar_in">
             <div className="cs_topbar_social">
-              {site.facebookUrl && <a href={site.facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i className="ri-facebook-fill" /></a>}
-              {site.instagramUrl && <a href={site.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i className="ri-instagram-line" /></a>}
+              {site.facebookUrl && (
+                <a
+                  href={site.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                >
+                  <i className="ri-facebook-fill" />
+                </a>
+              )}
+              {site.instagramUrl && (
+                <a
+                  href={site.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                >
+                  <i className="ri-instagram-line" />
+                </a>
+              )}
             </div>
             <div className="cs_topbar_links">
               {topbarPhone && (
-                <a href={`tel:${topbarPhone.replace(/[^\d+]/g, "")}`} aria-label={`${site.tollFreeNumber ? "Toll-free" : "Call Support"}: ${topbarPhone}`}>
+                <a
+                  href={`tel:${topbarPhone.replace(/[^\d+]/g, "")}`}
+                  aria-label={`${site.tollFreeNumber ? "Toll-free" : "Call Support"}: ${topbarPhone}`}
+                >
                   <i className="ri-phone-line" />
-                  <span>{site.tollFreeNumber ? "Toll-free:" : "Call Support:"}</span>
+                  <span>
+                    {site.tollFreeNumber ? "Toll-free:" : "Call Support:"}
+                  </span>
                   {topbarPhone}
                 </a>
               )}
-              <Link href="/account#orders"><i className="ri-truck-line" />Track Your Order</Link>
-              <Link href="/custom-jewellery" className="cs_topbar_hide_sm"><i className="ri-chat-1-line" />Custom Enquiry</Link>
+              <Link href="/account#orders">
+                <i className="ri-truck-line" />
+                Track Your Order
+              </Link>
+              <Link href="/custom-jewellery" className="cs_topbar_hide_sm">
+                <i className="ri-chat-1-line" />
+                Custom Enquiry
+              </Link>
             </div>
           </div>
         </div>
@@ -324,49 +465,131 @@ export function TemplateHeader() {
         <div className="container-fluid">
           <div className="cs_main_header_in">
             <div className="cs_main_header_left">
-              <Link className="cs_site_branding" href="/" aria-label={`${site.name} home`}>
-                <Image src="/assets/img/sonaro-logo.png" alt={site.name} width={1559} height={480} style={{ height: '44px', width: 'auto', maxHeight: '100%' }} priority />
+              <Link
+                className="cs_site_branding"
+                href="/"
+                aria-label={`${site.name} home`}
+              >
+                <Image
+                  src="/assets/img/sonaro-logo.png"
+                  alt={site.name}
+                  width={1559}
+                  height={480}
+                  style={{ height: "44px", width: "auto", maxHeight: "100%" }}
+                  priority
+                />
               </Link>
             </div>
             <div className="cs_main_header_center">
               <nav className="cs_nav cs_medium cs_primary_color">
-                <div className={menuOpen ? "cs_nav_list_wrapper active" : "cs_nav_list_wrapper"}>
-                  <button className="cs_close_nav" type="button" onClick={() => setMenuOpen(false)} aria-label="Close navigation"><i className="ri-close-line" /></button>
-                  <Suspense fallback={<ul className="cs_nav_list cs_mp_0">
-                    {navItems.map((item) => (
-                      <li key={item.href}>
-                        <Link href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>
-                      </li>
-                    ))}
-                  </ul>}>
-                    <TemplateNavList setMenuOpen={setMenuOpen} navItems={navItems} />
+                <div
+                  className={
+                    menuOpen
+                      ? "cs_nav_list_wrapper active"
+                      : "cs_nav_list_wrapper"
+                  }
+                >
+                  <button
+                    className="cs_close_nav"
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    aria-label="Close navigation"
+                  >
+                    <i className="ri-close-line" />
+                  </button>
+                  <Suspense
+                    fallback={
+                      <ul className="cs_nav_list cs_mp_0">
+                        {navItems.map((item) => (
+                          <li key={item.href}>
+                            <Link
+                              href={item.href}
+                              onClick={() => setMenuOpen(false)}
+                            >
+                              {item.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    }
+                  >
+                    <TemplateNavList
+                      setMenuOpen={setMenuOpen}
+                      navItems={navItems}
+                    />
                   </Suspense>
                 </div>
               </nav>
             </div>
             <div className="cs_main_header_right">
-              <button type="button" className="cs_header_action mobile_hide" onClick={() => setSearchOpen(true)} aria-label="Search"><i className="ri-search-line" /></button>
-              <Link href="/cart" className="cs_header_action cs_has_badge" aria-label="Cart">
+              <button
+                type="button"
+                className="cs_header_action mobile_hide"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Search"
+              >
+                <i className="ri-search-line" />
+              </button>
+              <Link
+                href="/cart"
+                className="cs_header_action cs_has_badge"
+                aria-label="Cart"
+              >
                 <i className="ri-shopping-cart-2-line" />
                 <span className="cs_action_badge">{cartCount}</span>
               </Link>
-              <Link href="/wishlist" className="cs_header_action cs_has_badge mobile_hide" aria-label="Wishlist">
+              <Link
+                href="/wishlist"
+                className="cs_header_action cs_has_badge mobile_hide"
+                aria-label="Wishlist"
+              >
                 <i className="ri-heart-3-line" />
                 <span className="cs_action_badge">{wishlist.length}</span>
               </Link>
-              <Link href="/account" className="cs_header_action" aria-label="My Account"><i className="ri-user-3-line" /></Link>
-              <button className={menuOpen ? "cs_menu_toggle active" : "cs_menu_toggle"} type="button" onClick={() => setMenuOpen((value) => !value)} aria-label="Toggle navigation"><span /></button>
+              <Link
+                href="/account"
+                className="cs_header_action"
+                aria-label="My Account"
+              >
+                <i className="ri-user-3-line" />
+              </Link>
+              <button
+                className={
+                  menuOpen ? "cs_menu_toggle active" : "cs_menu_toggle"
+                }
+                type="button"
+                onClick={() => setMenuOpen((value) => !value)}
+                aria-label="Toggle navigation"
+              >
+                <span />
+              </button>
             </div>
           </div>
         </div>
       </div>
-      <div className={searchOpen ? "cs_header_search active" : "cs_header_search"}>
+      <div
+        className={searchOpen ? "cs_header_search active" : "cs_header_search"}
+      >
         <div className="cs_header_search_in">
           <form className="cs_search_form" onSubmit={submitSearch}>
-            <input type="search" name="search" placeholder="Search for jewellery..." autoFocus={searchOpen} />
-            <button type="submit" aria-label="Search"><i className="ri-search-line" /></button>
+            <input
+              type="search"
+              name="search"
+              placeholder="Search for jewellery..."
+              autoFocus={searchOpen}
+            />
+            <button type="submit" aria-label="Search">
+              <i className="ri-search-line" />
+            </button>
           </form>
-          <button className="cs_close" type="button" onClick={() => setSearchOpen(false)} aria-label="Close search"><i className="ri-close-line" /></button>
+          <button
+            className="cs_close"
+            type="button"
+            onClick={() => setSearchOpen(false)}
+            aria-label="Close search"
+          >
+            <i className="ri-close-line" />
+          </button>
         </div>
       </div>
     </header>
@@ -384,42 +607,115 @@ export function TemplateFooter() {
         <div className="container">
           <div className="cs_footer_grid">
             <div className="cs_footer_widget cs_text_widget">
-              <Link className="cs_footer_logo" href="/"><Image src="/assets/img/sonaro-logo-white.png" alt={site.name} width={1559} height={480} style={{ height: '48px', width: 'auto' }} /></Link>
-              <p>Heirloom-quality jewellery crafted with intention. Each gemstone tells a story, each setting is a promise.</p>
-              {(site.facebookUrl || site.instagramUrl) && <>
-                <h3 className="cs_footer_widget_title cs_fs_22 cs_semibold cs_white_color">Join Us</h3>
-                <div className="cs_social_btns_style_1 cs_mp_0">
-                  {site.facebookUrl && <a href={site.facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i className="ri-facebook-fill" /></a>}
-                  {site.instagramUrl && <a href={site.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i className="ri-instagram-line" /></a>}
-                </div>
-              </>}
+              <Link className="cs_footer_logo" href="/">
+                <Image
+                  src="/assets/img/sonaro-logo-white.png"
+                  alt={site.name}
+                  width={1559}
+                  height={480}
+                  style={{ height: "48px", width: "auto" }}
+                />
+              </Link>
+              <p>
+                Heirloom-quality jewellery crafted with intention. Each gemstone
+                tells a story, each setting is a promise.
+              </p>
+              {(site.facebookUrl || site.instagramUrl) && (
+                <>
+                  <h3 className="cs_footer_widget_title cs_fs_22 cs_semibold cs_white_color">
+                    Join Us
+                  </h3>
+                  <div className="cs_social_btns_style_1 cs_mp_0">
+                    {site.facebookUrl && (
+                      <a
+                        href={site.facebookUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Facebook"
+                      >
+                        <i className="ri-facebook-fill" />
+                      </a>
+                    )}
+                    {site.instagramUrl && (
+                      <a
+                        href={site.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Instagram"
+                      >
+                        <i className="ri-instagram-line" />
+                      </a>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
             <div className="cs_footer_widget">
-              <h3 className="cs_footer_widget_title cs_fs_22 cs_semibold cs_white_color">Discover</h3>
+              <h3 className="cs_footer_widget_title cs_fs_22 cs_semibold cs_white_color">
+                Discover
+              </h3>
               <ul className="cs_footer_links cs_mp_0">
-                <li><Link href="/shop?new=true">New Arrivals</Link></li>
-                <li><Link href="/shop?sort=popular">Bestsellers</Link></li>
-                <li><Link href="/shop?category=rings">Rings</Link></li>
-                <li><Link href="/shop?category=necklaces">Necklaces & Pendants</Link></li>
-                <li><Link href="/shop?category=earrings">Earrings</Link></li>
+                <li>
+                  <Link href="/shop?new=true">New Arrivals</Link>
+                </li>
+                <li>
+                  <Link href="/shop?sort=popular">Bestsellers</Link>
+                </li>
+                <li>
+                  <Link href="/shop?category=rings">Rings</Link>
+                </li>
+                <li>
+                  <Link href="/shop?category=necklaces">
+                    Necklaces & Pendants
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/shop?category=earrings">Earrings</Link>
+                </li>
               </ul>
             </div>
             <div className="cs_footer_widget">
-              <h3 className="cs_footer_widget_title cs_fs_22 cs_semibold cs_white_color">About</h3>
+              <h3 className="cs_footer_widget_title cs_fs_22 cs_semibold cs_white_color">
+                About
+              </h3>
               <ul className="cs_footer_links cs_mp_0">
-                <li><Link href="/#our-story">Our Story</Link></li>
-                <li><Link href="/journal">Journal</Link></li>
-                <li><Link href="/account">My Account</Link></li>
-                <li><Link href="/privacy-policy">Privacy Policy</Link></li>
-                <li><Link href="/terms-and-conditions">Terms & Conditions</Link></li>
+                <li>
+                  <Link href="/#our-story">Our Story</Link>
+                </li>
+                <li>
+                  <Link href="/journal">Journal</Link>
+                </li>
+                <li>
+                  <Link href="/account">My Account</Link>
+                </li>
+                <li>
+                  <Link href="/privacy-policy">Privacy Policy</Link>
+                </li>
+                <li>
+                  <Link href="/terms-and-conditions">Terms & Conditions</Link>
+                </li>
               </ul>
             </div>
             <div className="cs_footer_widget">
-              <h3 className="cs_footer_widget_title cs_fs_22 cs_semibold cs_white_color">Contact Us</h3>
+              <h3 className="cs_footer_widget_title cs_fs_22 cs_semibold cs_white_color">
+                Contact Us
+              </h3>
               <ul className="cs_footer_contact cs_mp_0">
-                <li><span>Phone:</span> <a href={`tel:${site.supportPhone.replace(/\s/g, "")}`}>{site.supportPhone}</a></li>
-                <li><span>Email:</span> <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></li>
-                <li><span>Opening:</span> Mon - Sat, 10:00 AM - 7:00 PM</li>
+                <li>
+                  <span>Phone:</span>{" "}
+                  <a href={`tel:${site.supportPhone.replace(/\s/g, "")}`}>
+                    {site.supportPhone}
+                  </a>
+                </li>
+                <li>
+                  <span>Email:</span>{" "}
+                  <a href={`mailto:${site.supportEmail}`}>
+                    {site.supportEmail}
+                  </a>
+                </li>
+                <li>
+                  <span>Opening:</span> Mon - Sat, 10:00 AM - 7:00 PM
+                </li>
               </ul>
             </div>
           </div>
@@ -429,37 +725,75 @@ export function TemplateFooter() {
         <div className="container-fluid">
           <div className="cs_section_heading_style_1 cs_center_column text-center">
             <p className="cs_section_subtitle">Exclusive Insider</p>
-            <h2 className="cs_section_title cs_fs_36 cs_semibold cs_white_color mb-0">{site.name} Moments</h2>
+            <h2 className="cs_section_title cs_fs_36 cs_semibold cs_white_color mb-0">
+              {site.name} Moments
+            </h2>
           </div>
           <div className="index2InstagramGrid">
             {instagramImages.map((image) => {
               const tile = (
                 <>
-                  <Image src={`/assets/img/instagram-img-${image}.jpg`} alt="Jewellery inspiration" width={420} height={420} />
-                  {site.instagramUrl && <span className="cs_instagram_icon"><i className="ri-instagram-line" /></span>}
+                  <Image
+                    src={`/assets/img/instagram-img-${image}.jpg`}
+                    alt="Jewellery inspiration"
+                    width={420}
+                    height={420}
+                  />
+                  {site.instagramUrl && (
+                    <span className="cs_instagram_icon">
+                      <i className="ri-instagram-line" />
+                    </span>
+                  )}
                 </>
               );
               return site.instagramUrl ? (
-                <a href={site.instagramUrl} target="_blank" rel="noopener noreferrer" className="cs_instagram_link position-relative" aria-label="Instagram" key={image}>{tile}</a>
+                <a
+                  href={site.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cs_instagram_link position-relative"
+                  aria-label="Instagram"
+                  key={image}
+                >
+                  {tile}
+                </a>
               ) : (
-                <div className="cs_instagram_link position-relative" key={image}>{tile}</div>
+                <div
+                  className="cs_instagram_link position-relative"
+                  key={image}
+                >
+                  {tile}
+                </div>
               );
             })}
           </div>
         </div>
       </div>
       <div className="cs_footer_bottom">
-        <div className="container"><div className="cs_footer_bottom_in">
-          <p className="cs_footer_copyright mb-0">© {currentYear} {site.name.toUpperCase()}. All rights reserved.</p>
-          <div className="cs_footer_payments"><Image src="/assets/img/payment_logo.png" alt="Secure payment methods" width={248} height={28} /></div>
-        </div></div>
+        <div className="container">
+          <div className="cs_footer_bottom_in">
+            <p className="cs_footer_copyright mb-0">
+              © {currentYear} {site.name.toUpperCase()}. All rights reserved.
+            </p>
+            <div className="cs_footer_payments">
+              <Image
+                src="/assets/img/payment_logo.png"
+                alt="Secure payment methods"
+                width={248}
+                height={28}
+              />
+            </div>
+          </div>
+        </div>
       </div>
     </footer>
   );
 }
 
 export function HeroSlider({ banners }: Pick<Index2HomeProps, "banners">) {
-  const slides = banners.filter((banner) => banner.placement === "homepage_hero");
+  const slides = banners.filter(
+    (banner) => banner.placement === "homepage_hero",
+  );
   const [activeIndex, setActiveIndex] = useState(0);
   const slideCount = slides.length;
   const currentIndex = slideCount ? activeIndex % slideCount : 0;
@@ -476,30 +810,71 @@ export function HeroSlider({ banners }: Pick<Index2HomeProps, "banners">) {
   }, [slideCount]);
 
   return (
-    <section className="cs_hero_style_1 cs_gray5_bg position-relative" aria-roledescription="carousel" aria-label="Featured jewellery collections">
+    <section
+      className="cs_hero_style_1 cs_gray5_bg position-relative"
+      aria-roledescription="carousel"
+      aria-label="Featured jewellery collections"
+    >
       <div
         className="cs_hero_content_wrap cs_bg_filed index2HeroSlide"
         key={hero?.id || "default-hero"}
-        style={{ backgroundImage: `url(${hero?.imagePath || "/assets/img/hero-bg-1.jpg"})` }}
+        style={{
+          backgroundImage: `url(${hero?.imagePath || "/assets/img/hero-bg-1.jpg"})`,
+        }}
       >
-        <div className="cs_hero_content"><div className="container-fluid"><div className="cs_hero_slide_in">
-          <div className="cs_hero_text">
-            <p className="cs_hero_label cs_fs_14">{hero?.name || "New Heirloom Collection"}</p>
-            <h1 className="cs_hero_title cs_fs_90 cs_semibold" style={bannerTextStyle(hero?.textColor)}>{hero?.heading || "Timeless Elegance in Every Piece"}</h1>
-            <p className="cs_hero_subtitle cs_fs_18" style={bannerTextStyle(hero?.textColor)}>{hero?.copy || "Handcrafted masterpieces with brilliant diamonds and hallmarked gold."}</p>
-            <div className="cs_hero_btns">
-              <Link href={hero?.linkUrl || "/shop"} className="cs_btn_style_1 cs_primary_bg cs_white_color">Shop Now</Link>
-              <Link href="/shop" className="cs_btn_style_1 cs_hero_btn_outline">Explore Collection</Link>
+        <div className="cs_hero_content">
+          <div className="container-fluid">
+            <div className="cs_hero_slide_in">
+              <div className="cs_hero_text">
+                <p className="cs_hero_label cs_fs_14">
+                  {hero?.name || "New Heirloom Collection"}
+                </p>
+                <h1
+                  className="cs_hero_title cs_fs_90 cs_semibold"
+                  style={bannerTextStyle(hero?.textColor)}
+                >
+                  {hero?.heading || "Timeless Elegance in Every Piece"}
+                </h1>
+                <p
+                  className="cs_hero_subtitle cs_fs_18"
+                  style={bannerTextStyle(hero?.textColor)}
+                >
+                  {hero?.copy ||
+                    "Handcrafted masterpieces with brilliant diamonds and hallmarked gold."}
+                </p>
+                <div className="cs_hero_btns">
+                  <Link
+                    href={hero?.linkUrl || "/shop"}
+                    className="cs_btn_style_1 cs_primary_bg cs_white_color"
+                  >
+                    Shop Now
+                  </Link>
+                  <Link
+                    href="/shop"
+                    className="cs_btn_style_1 cs_hero_btn_outline"
+                  >
+                    Explore Collection
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
-        </div></div></div>
+        </div>
       </div>
-
     </section>
   );
 }
 
-export function Index2Home({ banners, categories, collections = [], featured, newArrivals, trending, journal, testimonials }: Index2HomeProps) {
+export function Index2Home({
+  banners,
+  categories,
+  collections = [],
+  featured,
+  newArrivals,
+  trending,
+  journal,
+  testimonials,
+}: Index2HomeProps) {
   const site = useSiteSettings();
   const promo = banners.find((banner) => banner.placement === "homepage_promo");
   const promoImage = promo?.imagePath || "/assets/img/offer-banner-1.jpg";
@@ -510,36 +885,486 @@ export function Index2Home({ banners, categories, collections = [], featured, ne
     <div className="index2Home">
       <HeroSlider banners={banners} />
 
-      {categories.length > 0 && <section className="cs_shop_category pb-0 cs_section_padding"><div className="container">
-        <div className="cs_section_heading_style_1 text-center mx-auto"><h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">Shop by Category</h2></div>
-        <CategoryCarousel categories={categories.slice(0, 12)} />
-      </div></section>}
+      {categories.length > 0 && (
+        <section className="cs_shop_category pb-0 cs_section_padding">
+          <div className="container">
+            <div className="cs_section_heading_style_1 text-center mx-auto">
+              <h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">
+                Shop by Category
+              </h2>
+            </div>
+            <CategoryCarousel categories={categories.slice(0, 12)} />
+          </div>
+        </section>
+      )}
 
       <CollectionShowcase collections={collections.slice(0, 6)} />
 
-      <section id="our-story" className="cs_about_style_1 pb-0 cs_section_padding" style={{ scrollMarginTop: "90px" }}><div className="container"><div className="cs_about_in">
-        <div className="cs_about_thumb"><Image src="/assets/img/about-1.png" alt="Handcrafted jewellery" width={662} height={738} /></div>
-        <div className="cs_about_content"><div className="cs_section_heading_style_1"><p className="cs_section_subtitle cs_fs_14">Our story</p><h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">Where Timeless Craft Meets Modern Soul</h2></div>
-          <div className="cs_about_band"><div className="cs_about_band_text"><p className="cs_about_desc">Every piece is made with care by skilled artisans. We pair transparent pricing with certified metals so that every celebration begins with confidence. <span className="cs_primary_color">We don&apos;t just make jewellery — we preserve memories.</span></p><Link href="/custom-jewellery" className="cs_about_link cs_medium cs_primary_color"><span>View Our Story</span></Link></div><div className="cs_about_band_thumb"><Image src="/assets/img/about-2.png" alt="Fine gold jewellery detail" width={262} height={293} /></div></div>
-          <div className="cs_about_features"><div className="cs_iconbox_style_1"><span className="cs_iconbox_icon cs_center cs_gray_bg rounded-circle"><Image src="/assets/img/icons/ethically-sourced.svg" alt="Ethically sourced" width={32} height={32} /></span><div className="cs_iconbox_info"><h3 className="cs_iconbox_title cs_fs_22 cs_medium">Ethically Sourced</h3><p className="mb-0">Certified metals & thoughtfully chosen gems</p></div></div><div className="cs_iconbox_style_1"><span className="cs_iconbox_icon cs_center cs_gray_bg rounded-circle"><Image src="/assets/img/icons/lifetime-warranty.svg" alt="Lifetime support" width={32} height={32} /></span><div className="cs_iconbox_info"><h3 className="cs_iconbox_title cs_fs_22 cs_medium">Lifetime Support</h3><p className="mb-0">Care guidance for every special piece</p></div></div></div>
+      <section
+        id="our-story"
+        className="cs_about_style_1 pb-0 cs_section_padding"
+        style={{ scrollMarginTop: "90px" }}
+      >
+        <div className="container">
+          <div className="cs_about_in">
+            <div className="cs_about_thumb">
+              <Image
+                src="/assets/img/our-story-1.png"
+                alt="Handcrafted jewellery"
+                width={662}
+                height={738}
+              />
+            </div>
+            <div className="cs_about_content">
+              <div className="cs_section_heading_style_1">
+                <p className="cs_section_subtitle cs_fs_14">Our story</p>
+                <h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">
+                  Where Timeless Craft Meets Modern Soul
+                </h2>
+              </div>
+              <div className="cs_about_band">
+                <div className="cs_about_band_text">
+                  <p className="cs_about_desc">
+                    Every piece is made with care by skilled artisans. We pair
+                    transparent pricing with certified metals so that every
+                    celebration begins with confidence.{" "}
+                    <span className="cs_primary_color">
+                      We don&apos;t just make jewellery — we preserve memories.
+                    </span>
+                  </p>
+                  <Link
+                    href="/custom-jewellery"
+                    className="cs_about_link cs_medium cs_primary_color"
+                  >
+                    <span>View Our Story</span>
+                  </Link>
+                </div>
+                <div className="cs_about_band_thumb">
+                  <Image
+                    src="/assets/img/our-story-2.png"
+                    alt="Fine gold jewellery detail"
+                    width={262}
+                    height={293}
+                  />
+                </div>
+              </div>
+              <div className="cs_about_features">
+                <div className="cs_iconbox_style_1">
+                  <span className="cs_iconbox_icon cs_center cs_gray_bg rounded-circle">
+                    <Image
+                      src="/assets/img/icons/ethically-sourced.svg"
+                      alt="Ethically sourced"
+                      width={32}
+                      height={32}
+                    />
+                  </span>
+                  <div className="cs_iconbox_info">
+                    <h3 className="cs_iconbox_title cs_fs_22 cs_medium">
+                      Ethically Sourced
+                    </h3>
+                    <p className="mb-0">
+                      Certified metals & thoughtfully chosen gems
+                    </p>
+                  </div>
+                </div>
+                <div className="cs_iconbox_style_1">
+                  <span className="cs_iconbox_icon cs_center cs_gray_bg rounded-circle">
+                    <Image
+                      src="/assets/img/icons/lifetime-warranty.svg"
+                      alt="Lifetime support"
+                      width={32}
+                      height={32}
+                    />
+                  </span>
+                  <div className="cs_iconbox_info">
+                    <h3 className="cs_iconbox_title cs_fs_22 cs_medium">
+                      Lifetime Support
+                    </h3>
+                    <p className="mb-0">
+                      Care guidance for every special piece
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div></div></section>
+      </section>
 
-      {featured.length > 0 && <section className="cs_featured_section pb-0 cs_section_padding"><div className="container"><div className="cs_section_heading_style_1 text-center mx-auto"><h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">Best Seller</h2></div><div className="cs_grid_col_4">{featured.slice(0, 4).map((product) => <Index2ProductTile product={product} key={product.id} />)}</div></div></section>}
+      {featured.length > 0 && (
+        <section className="cs_featured_section pb-0 cs_section_padding">
+          <div className="container">
+            <div className="cs_section_heading_style_1 text-center mx-auto">
+              <h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">
+                Best Seller
+              </h2>
+            </div>
+            <div className="cs_grid_col_4">
+              {featured.slice(0, 4).map((product) => (
+                <Index2ProductTile product={product} key={product.id} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
-      <section className="cs_offer_section pb-0 cs_section_padding"><div className="container"><div className="cs_product_promo_2"><div className="cs_promo_bg"><Image src={promoImage} alt={promo?.heading || "Jewellery special offer"} width={1320} height={480} sizes="100vw" /></div><div className="cs_promo_content"><span className="cs_promo_label cs_fs_22 cs_medium cs_primary_font cs_primary_color">Special Offer</span><h2 className="cs_promo_title cs_fs_36 cs_semibold"><Link href={promo?.linkUrl || "/shop"} style={bannerTextStyle(promo?.textColor)}>{promo?.heading || "Up to 20% Off"}</Link></h2><p className="cs_promo_desc cs_fs_18 mb-0" style={bannerTextStyle(promo?.textColor)}>{promo?.copy || "Exclusive collection for your forever moment. Complimentary engraving."}</p><Link href={promo?.linkUrl || "/shop"} className="cs_promo_btn cs_medium">Shop Now</Link></div></div></div></section>
+      <section className="cs_offer_section pb-0 cs_section_padding">
+        <div className="container">
+          <div className="cs_product_promo_2">
+            <div className="cs_promo_bg">
+              <Image
+                src={promoImage}
+                alt={promo?.heading || "Jewellery special offer"}
+                width={1320}
+                height={480}
+                sizes="100vw"
+              />
+            </div>
+            <div className="cs_promo_content">
+              <span className="cs_promo_label cs_fs_22 cs_medium cs_primary_font cs_primary_color">
+                Special Offer
+              </span>
+              <h2 className="cs_promo_title cs_fs_36 cs_semibold">
+                <Link
+                  href={promo?.linkUrl || "/shop"}
+                  style={bannerTextStyle(promo?.textColor)}
+                >
+                  {promo?.heading || "Up to 20% Off"}
+                </Link>
+              </h2>
+              <p
+                className="cs_promo_desc cs_fs_18 mb-0"
+                style={bannerTextStyle(promo?.textColor)}
+              >
+                {promo?.copy ||
+                  "Exclusive collection for your forever moment. Complimentary engraving."}
+              </p>
+              <Link
+                href={promo?.linkUrl || "/shop"}
+                className="cs_promo_btn cs_medium"
+              >
+                Shop Now
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      {allNew.length > 0 && <section className="cs_new_collection pb-0 cs_section_padding"><div className="container"><div className="cs_section_heading_style_1 text-center mx-auto"><h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">New Collection</h2></div><div className="cs_grid_col_4">{allNew.slice(0, 3).map((product) => <Index2ProductTile product={product} key={product.id} />)}<article className="cs_product_style_1 cs_card_banner"><Link href="/shop" className="cs_card_banner_link"><div className="cs_promo_bg"><Image src="/assets/img/product-img-41.jpg" alt="Special celebrations" width={560} height={560} /></div><div className="cs_card_banner_content"><h3 className="cs_card_banner_title cs_fs_22 cs_medium">Special Celebrations</h3><p className="cs_card_banner_sub cs_fs_18">15% Off</p><span className="cs_card_banner_btn cs_medium">Shop Now</span></div></Link></article>{allNew.slice(3, 6).map((product) => <Index2ProductTile product={product} key={product.id} />)}</div></div></section>}
+      {allNew.length > 0 && (
+        <section className="cs_new_collection pb-0 cs_section_padding">
+          <div className="container">
+            <div className="cs_section_heading_style_1 text-center mx-auto">
+              <h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">
+                New Collection
+              </h2>
+            </div>
+            <div className="cs_grid_col_4">
+              {allNew.slice(0, 3).map((product) => (
+                <Index2ProductTile product={product} key={product.id} />
+              ))}
+              <article className="cs_product_style_1 cs_card_banner">
+                <Link href="/shop" className="cs_card_banner_link">
+                  <div className="cs_promo_bg">
+                    <Image
+                      src="/assets/img/product-img-41.jpg"
+                      alt="Special celebrations"
+                      width={560}
+                      height={560}
+                    />
+                  </div>
+                  <div className="cs_card_banner_content">
+                    <h3 className="cs_card_banner_title cs_fs_22 cs_medium">
+                      Special Celebrations
+                    </h3>
+                    <p className="cs_card_banner_sub cs_fs_18">15% Off</p>
+                    <span className="cs_card_banner_btn cs_medium">
+                      Shop Now
+                    </span>
+                  </div>
+                </Link>
+              </article>
+              {allNew.slice(3, 6).map((product) => (
+                <Index2ProductTile product={product} key={product.id} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
-      <section className="cs_why_different pb-0 cs_section_padding"><div className="container"><div className="cs_why_different_in cs_gray_bg"><div className="cs_why_different_content"><div className="cs_section_heading_style_1 mb-0"><h2 className="cs_section_title cs_fs_36 cs_semibold">Why {site.name} is Different</h2><p className="cs_why_different_desc mb-0">At {site.name}, every piece is more than jewellery — it&apos;s a reflection of your style, your emotions, and your special moments. Discover thoughtfully designed jewellery crafted to make every occasion unforgettable.</p></div><div className="cs_why_different_cards"><div className="cs_why_different_card cs_white_bg"><h3 className="cs_card_title cs_fs_22 cs_medium">Timeless Designs</h3><p className="cs_card_text cs_fs_14 mb-0">Elegant jewellery designed to complement your unique style, from everyday elegance to special celebrations.</p></div><div className="cs_why_different_card cs_white_bg"><h3 className="cs_card_title cs_fs_22 cs_medium">Crafted with Care</h3><p className="cs_card_text cs_fs_14 mb-0">Every detail is thoughtfully considered, bringing together beautiful craftsmanship and a premium finish.</p></div></div><div className="cs_why_different_card cs_white_bg" style={{ maxWidth: '648px' }}><h3 className="cs_card_title cs_fs_22 cs_medium">Our Promise to You</h3><p className="cs_card_text cs_fs_14 mb-0">We believe in transparency, quality, and a shopping experience that makes choosing your jewellery truly special.</p></div><div className="cs_funfact_list cs_border_bg"><div className="cs_funfact"><div><span className="cs_funfact_number cs_fs_22 cs_semibold cs_primary_font" style={{ whiteSpace: 'normal', lineHeight: 1.2 }}>New Beginnings</span><p className="cs_funfact_label cs_fs_14 mb-0">Discover Our Collection</p></div></div><div className="cs_funfact"><div><span className="cs_funfact_number cs_fs_22 cs_semibold cs_primary_font" style={{ whiteSpace: 'normal', lineHeight: 1.2 }}>Quality First</span><p className="cs_funfact_label cs_fs_14 mb-0">Made with Care</p></div></div><div className="cs_funfact"><div><span className="cs_funfact_number cs_fs_22 cs_semibold cs_primary_font" style={{ whiteSpace: 'normal', lineHeight: 1.2 }}>Your Style, Your Story</span><p className="cs_funfact_label cs_fs_14 mb-0">Jewellery That Feels Personal</p></div></div></div></div><div className="cs_why_different_thumb"><Image src="/assets/img/why-different.jpg" alt="Woman wearing fine jewellery" width={620} height={665} /></div></div></div></section>
+      <section className="cs_why_different pb-0 cs_section_padding">
+        <div className="container">
+          <div className="cs_why_different_in cs_gray_bg">
+            <div className="cs_why_different_content">
+              <div className="cs_section_heading_style_1 mb-0">
+                <h2 className="cs_section_title cs_fs_36 cs_semibold">
+                  Why {site.name} is Different
+                </h2>
+                <p className="cs_why_different_desc mb-0">
+                  At {site.name}, every piece is more than jewellery — it&apos;s
+                  a reflection of your style, your emotions, and your special
+                  moments. Discover thoughtfully designed jewellery crafted to
+                  make every occasion unforgettable.
+                </p>
+              </div>
+              <div className="cs_why_different_cards">
+                <div className="cs_why_different_card cs_white_bg">
+                  <h3 className="cs_card_title cs_fs_22 cs_medium">
+                    Timeless Designs
+                  </h3>
+                  <p className="cs_card_text cs_fs_14 mb-0">
+                    Elegant jewellery designed to complement your unique style,
+                    from everyday elegance to special celebrations.
+                  </p>
+                </div>
+                <div className="cs_why_different_card cs_white_bg">
+                  <h3 className="cs_card_title cs_fs_22 cs_medium">
+                    Crafted with Care
+                  </h3>
+                  <p className="cs_card_text cs_fs_14 mb-0">
+                    Every detail is thoughtfully considered, bringing together
+                    beautiful craftsmanship and a premium finish.
+                  </p>
+                </div>
+              </div>
+              <div
+                className="cs_why_different_card cs_white_bg"
+                style={{ maxWidth: "648px" }}
+              >
+                <h3 className="cs_card_title cs_fs_22 cs_medium">
+                  Our Promise to You
+                </h3>
+                <p className="cs_card_text cs_fs_14 mb-0">
+                  We believe in transparency, quality, and a shopping experience
+                  that makes choosing your jewellery truly special.
+                </p>
+              </div>
+              <div className="cs_funfact_list cs_border_bg">
+                <div className="cs_funfact">
+                  <div>
+                    <span
+                      className="cs_funfact_number cs_fs_22 cs_semibold cs_primary_font"
+                      style={{ whiteSpace: "normal", lineHeight: 1.2 }}
+                    >
+                      New Beginnings
+                    </span>
+                    <p className="cs_funfact_label cs_fs_14 mb-0">
+                      Discover Our Collection
+                    </p>
+                  </div>
+                </div>
+                <div className="cs_funfact">
+                  <div>
+                    <span
+                      className="cs_funfact_number cs_fs_22 cs_semibold cs_primary_font"
+                      style={{ whiteSpace: "normal", lineHeight: 1.2 }}
+                    >
+                      Quality First
+                    </span>
+                    <p className="cs_funfact_label cs_fs_14 mb-0">
+                      Made with Care
+                    </p>
+                  </div>
+                </div>
+                <div className="cs_funfact">
+                  <div>
+                    <span
+                      className="cs_funfact_number cs_fs_22 cs_semibold cs_primary_font"
+                      style={{ whiteSpace: "normal", lineHeight: 1.2 }}
+                    >
+                      Your Style, Your Story
+                    </span>
+                    <p className="cs_funfact_label cs_fs_14 mb-0">
+                      Jewellery That Feels Personal
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="cs_why_different_thumb">
+              <Image
+                src="/assets/img/why-sonaaro.png"
+                alt="Woman wearing fine jewellery"
+                width={620}
+                height={665}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
 
       <TestimonialsSection testimonials={testimonials} />
 
-      {allTrending.length > 0 && <section className="cs_trending_section pb-0 cs_section_padding"><div className="container"><div className="cs_section_heading_style_1 text-center mx-auto"><h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">Trending Products</h2></div><div className="cs_grid_col_4"><div className="cs_product_promo_3"><div className="cs_promo_bg"><Image src="/assets/img/trending-promo.jpg" alt="Jewellery offer" width={560} height={560} /></div><div className="cs_promo_content"><span className="cs_promo_label cs_fs_22 cs_medium cs_primary_font cs_primary_color">Signature Edit</span><p className="cs_promo_price cs_primary_color mb-0"><span className="cs_fs_18">Discover</span><span className="cs_fs_36 cs_semibold cs_primary_font">New</span><span className="cs_fs_18">Favourites</span></p><Link href="/shop" className="cs_promo_btn cs_medium">Shop Now</Link></div></div>{allTrending.slice(0, 3).map((product) => <Index2ProductTile product={product} key={product.id} />)}</div></div></section>}
+      {allTrending.length > 0 && (
+        <section className="cs_trending_section pb-0 cs_section_padding">
+          <div className="container">
+            <div className="cs_section_heading_style_1 text-center mx-auto">
+              <h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">
+                Trending Products
+              </h2>
+            </div>
+            <div className="cs_grid_col_4">
+              <div className="cs_product_promo_3">
+                <div className="cs_promo_bg">
+                  <Image
+                    src="/assets/img/trending-baner.png"
+                    alt="Jewellery offer"
+                    width={560}
+                    height={560}
+                  />
+                </div>
+                <div className="cs_promo_content">
+                  <span className="cs_promo_label cs_fs_22 cs_medium cs_primary_font cs_primary_color">
+                    Signature Edit
+                  </span>
+                  <p className="cs_promo_price cs_primary_color mb-0">
+                    <span className="cs_fs_18">Discover</span>
+                    <span className="cs_fs_36 cs_semibold cs_primary_font">
+                      New
+                    </span>
+                    <span className="cs_fs_18">Favourites</span>
+                  </p>
+                  <Link href="/shop" className="cs_promo_btn cs_medium">
+                    Shop Now
+                  </Link>
+                </div>
+              </div>
+              {allTrending.slice(0, 3).map((product) => (
+                <Index2ProductTile product={product} key={product.id} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
-      {journal.length > 0 && <section className="cs_blog_journal_section pb-0 cs_section_padding"><div className="container"><div className="cs_section_heading_style_1 text-center mx-auto"><h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">Heartfelt Stories From The World of Fine Jewellery Curated For The Modern Collector</h2></div><div className="cs_blog_journal_grid">{journal.slice(0, 1).map((post) => <article className="cs_post_style_4" key={post.id}><Link href={`/journal/${post.slug}`} className="cs_post_thumbnail"><Image src={post.featuredImage || "/assets/img/blog-16.jpg"} alt={post.title} width={560} height={440} /></Link><div className="cs_post_content"><ul className="cs_post_meta cs_fs_14 cs_mp_0"><li><span className="cs_meta_icon"><i className="ri-calendar-line" /></span><span className="cs_meta_text">{post.publishedAt.slice(0, 10)}</span></li></ul><h2 className="cs_post_title cs_fs_22 cs_medium"><Link href={`/journal/${post.slug}`}>{post.title}</Link></h2></div></article>)}<div className="cs_newsletter_style_1 cs_type_1"><div className="cs_newsletter_heading"><h2 className="cs_newsletter_title cs_fs_22 cs_medium cs_primary_color">Get the Journal</h2><p className="cs_newsletter_subtitle mb-0">Subscribe for weekly gems, style edits and exclusive offers.</p></div><div className="cs_newsletter_form_wrap"><NewsletterForm /></div></div>{journal.slice(1, 2).map((post) => <article className="cs_post_style_4" key={post.id}><Link href={`/journal/${post.slug}`} className="cs_post_thumbnail"><Image src={post.featuredImage || "/assets/img/blog-17.jpg"} alt={post.title} width={560} height={440} /></Link><div className="cs_post_content"><ul className="cs_post_meta cs_fs_14 cs_mp_0"><li><span className="cs_meta_icon"><i className="ri-calendar-line" /></span><span className="cs_meta_text">{post.publishedAt.slice(0, 10)}</span></li></ul><h2 className="cs_post_title cs_fs_22 cs_medium"><Link href={`/journal/${post.slug}`}>{post.title}</Link></h2></div></article>)}</div></div></section>}
+      {journal.length > 0 && (
+        <section className="cs_blog_journal_section pb-0 cs_section_padding">
+          <div className="container">
+            <div className="cs_section_heading_style_1 text-center mx-auto">
+              <h2 className="cs_section_title cs_fs_36 cs_semibold mb-0">
+                Heartfelt Stories From The World of Fine Jewellery Curated For
+                The Modern Collector
+              </h2>
+            </div>
+            <div className="cs_blog_journal_grid">
+              {journal.slice(0, 1).map((post) => (
+                <article className="cs_post_style_4" key={post.id}>
+                  <Link
+                    href={`/journal/${post.slug}`}
+                    className="cs_post_thumbnail"
+                  >
+                    <Image
+                      src={post.featuredImage || "/assets/img/blog-16.jpg"}
+                      alt={post.title}
+                      width={560}
+                      height={440}
+                    />
+                  </Link>
+                  <div className="cs_post_content">
+                    <ul className="cs_post_meta cs_fs_14 cs_mp_0">
+                      <li>
+                        <span className="cs_meta_icon">
+                          <i className="ri-calendar-line" />
+                        </span>
+                        <span className="cs_meta_text">
+                          {post.publishedAt.slice(0, 10)}
+                        </span>
+                      </li>
+                    </ul>
+                    <h2 className="cs_post_title cs_fs_22 cs_medium">
+                      <Link href={`/journal/${post.slug}`}>{post.title}</Link>
+                    </h2>
+                  </div>
+                </article>
+              ))}
+              <div className="cs_newsletter_style_1 cs_type_1">
+                <div className="cs_newsletter_heading">
+                  <h2 className="cs_newsletter_title cs_fs_22 cs_medium cs_primary_color">
+                    Get the Journal
+                  </h2>
+                  <p className="cs_newsletter_subtitle mb-0">
+                    Subscribe for weekly gems, style edits and exclusive offers.
+                  </p>
+                </div>
+                <div className="cs_newsletter_form_wrap">
+                  <NewsletterForm />
+                </div>
+              </div>
+              {journal.slice(1, 2).map((post) => (
+                <article className="cs_post_style_4" key={post.id}>
+                  <Link
+                    href={`/journal/${post.slug}`}
+                    className="cs_post_thumbnail"
+                  >
+                    <Image
+                      src={post.featuredImage || "/assets/img/blog-17.jpg"}
+                      alt={post.title}
+                      width={560}
+                      height={440}
+                    />
+                  </Link>
+                  <div className="cs_post_content">
+                    <ul className="cs_post_meta cs_fs_14 cs_mp_0">
+                      <li>
+                        <span className="cs_meta_icon">
+                          <i className="ri-calendar-line" />
+                        </span>
+                        <span className="cs_meta_text">
+                          {post.publishedAt.slice(0, 10)}
+                        </span>
+                      </li>
+                    </ul>
+                    <h2 className="cs_post_title cs_fs_22 cs_medium">
+                      <Link href={`/journal/${post.slug}`}>{post.title}</Link>
+                    </h2>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
-      <section className="cs_feature_section cs_section_padding"><div className="container"><div className="cs_grid_col_4">{[["free-shipping.svg", "Insured Delivery", "Safe delivery across India"], ["secure-payment.svg", "Secure Payment", "Razorpay protected checkout"], ["easy-return.svg", "Easy Return", "Simple return assistance"], ["certified-jewelry.svg", "Certified Jewellery", "Purity details on every piece"]].map(([icon, title, description]) => <div className="cs_iconbox_style_1 cs_iconbox_center" key={title}><span className="cs_iconbox_icon cs_center cs_gray_bg rounded-circle"><Image src={`/assets/img/icons/${icon}`} alt={title} width={32} height={32} /></span><div className="cs_iconbox_info"><h3 className="cs_iconbox_title cs_fs_22 cs_medium">{title}</h3><p className="mb-0">{description}</p></div></div>)}</div></div></section>
+      <section className="cs_feature_section cs_section_padding">
+        <div className="container">
+          <div className="cs_grid_col_4">
+            {[
+              [
+                "free-shipping.svg",
+                "Insured Delivery",
+                "Safe delivery across India",
+              ],
+              [
+                "secure-payment.svg",
+                "Secure Payment",
+                "Razorpay protected checkout",
+              ],
+              ["easy-return.svg", "Easy Return", "Simple return assistance"],
+              [
+                "certified-jewelry.svg",
+                "Certified Jewellery",
+                "Purity details on every piece",
+              ],
+            ].map(([icon, title, description]) => (
+              <div className="cs_iconbox_style_1 cs_iconbox_center" key={title}>
+                <span className="cs_iconbox_icon cs_center cs_gray_bg rounded-circle">
+                  <Image
+                    src={`/assets/img/icons/${icon}`}
+                    alt={title}
+                    width={32}
+                    height={32}
+                  />
+                </span>
+                <div className="cs_iconbox_info">
+                  <h3 className="cs_iconbox_title cs_fs_22 cs_medium">
+                    {title}
+                  </h3>
+                  <p className="mb-0">{description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
