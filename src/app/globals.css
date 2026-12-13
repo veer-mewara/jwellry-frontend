@@ -240,7 +240,8 @@ img {
 
 .heroImageMobile,
 .customBannerMobile,
-.shopPromoMobile {
+.shopPromoMobile,
+.index2PromoMobile {
   display: none;
 }
 
@@ -3037,13 +3038,15 @@ img {
 
   .heroImageDesktop,
   .customBannerDesktop,
-  .shopPromoDesktop {
+  .shopPromoDesktop,
+  .index2PromoDesktop {
     display: none;
   }
 
   .heroImageMobile,
   .customBannerMobile,
-  .shopPromoMobile {
+  .shopPromoMobile,
+  .index2PromoMobile {
     display: block;
   }
 
@@ -3101,6 +3104,15 @@ body:has(.index2Home) > main {
 
 .index2HeroSlide {
   animation: index2HeroFade 420ms ease-out;
+  /* Set on the slide from the banner (HeroSlider); phones switch to the mobile image below. */
+  background-image: var(--hero-image);
+}
+
+/* After the rule above, so it wins on phones: the banner's mobile image when it has one. */
+@media (max-width: 650px) {
+  .index2HeroSlide {
+    background-image: var(--hero-image-mobile, var(--hero-image));
+  }
 }
 
 .index2Home .cs_slider_nav:disabled {

@@ -44,3 +44,37 @@ describe("HeroSlider text colour", () => {
     expect(screen.getByRole("heading", { name: "The Celeste collection" }).getAttribute("style")).toBeNull();
   });
 });
+
+describe("HeroSlider images", () => {
+  function slide(container: HTMLElement): HTMLElement {
+    return container.querySelector(".index2HeroSlide") as HTMLElement;
+  }
+
+  it("gives phones the mobile image chosen in the admin", () => {
+    const { container } = render(<HeroSlider banners={[hero({ mobileImagePath: "/media/banners/celeste-mobile.jpg" })]} />);
+
+    expect(slide(container).style.getPropertyValue("--hero-image")).toBe('url("/media/banners/celeste.jpg")');
+    expect(slide(container).style.getPropertyValue("--hero-image-mobile")).toBe('url("/media/banners/celeste-mobile.jpg")');
+  });
+
+  it("leaves phones on the desktop image when there is no mobile image", () => {
+    const { container } = render(<HeroSlider banners={[hero()]} />);
+
+    expect(slide(container).style.getPropertyValue("--hero-image")).toBe('url("/media/banners/celeste.jpg")');
+    expect(slide(container).style.getPropertyValue("--hero-image-mobile")).toBe("");
+  });
+
+  it("shows the theme picture when there is no hero banner", () => {
+    const { container } = render(<HeroSlider banners={[]} />);
+
+    expect(slide(container).style.getPropertyValue("--hero-image")).toBe('url("/assets/img/hero-bg-1.jpg")');
+    expect(slide(container).style.getPropertyValue("--hero-image-mobile")).toBe("");
+  });
+
+  it("does not let an image address add other styles", () => {
+    const { container } = render(<HeroSlider banners={[hero({ imagePath: '/x.jpg");color:red;background:url("https://evil.example/y' })]} />);
+
+    expect(slide(container).style.color).toBe("");
+    expect(slide(container).style.getPropertyValue("--hero-image")).toContain('\\"');
+  });
+});

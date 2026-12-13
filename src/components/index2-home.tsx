@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { FormEvent, useEffect, useState, Suspense } from "react";
+import { FormEvent, useEffect, useState, Suspense, type CSSProperties } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { Product } from "@/types/commerce";
 import type {
@@ -11,7 +11,7 @@ import type {
   StorefrontTestimonial,
 } from "@/lib/catalog-api";
 import { formatINR, getProductPrice } from "@/lib/pricing";
-import { bannerTextStyle } from "@/lib/banner-style";
+import { bannerTextStyle, cssImageUrl } from "@/lib/banner-style";
 import { useSiteSettings } from "@/components/site-settings-provider";
 import { useStore } from "@/components/store-provider";
 import { NewsletterForm } from "@/components/newsletter-form";
@@ -818,9 +818,13 @@ export function HeroSlider({ banners }: Pick<Index2HomeProps, "banners">) {
       <div
         className="cs_hero_content_wrap cs_bg_filed index2HeroSlide"
         key={hero?.id || "default-hero"}
-        style={{
-          backgroundImage: `url(${hero?.imagePath || "/assets/img/hero-bg-1.jpg"})`,
-        }}
+        // globals.css shows --hero-image, and on phones --hero-image-mobile when the banner has one.
+        style={
+          {
+            "--hero-image": cssImageUrl(hero?.imagePath || "/assets/img/hero-bg-1.jpg"),
+            "--hero-image-mobile": cssImageUrl(hero?.mobileImagePath),
+          } as CSSProperties
+        }
       >
         <div className="cs_hero_content">
           <div className="container-fluid">
@@ -865,6 +869,67 @@ export function HeroSlider({ banners }: Pick<Index2HomeProps, "banners">) {
   );
 }
 
+/** The offer banner on the home page: the admin's "Homepage promo" banner, or the theme's offer. */
+export function HomePromo({ promo }: { promo: StorefrontBanner | undefined }) {
+  const alt = promo?.heading || "Jewellery special offer";
+
+  return (
+    <section className="cs_offer_section pb-0 cs_section_padding">
+      <div className="container">
+        <div className="cs_product_promo_2">
+          <div className="cs_promo_bg">
+            <Image
+              className="index2PromoDesktop"
+              src={promo?.imagePath || "/assets/img/offer-banner-1.jpg"}
+              alt={alt}
+              width={1320}
+              height={480}
+              sizes="100vw"
+            />
+            {/* globals.css swaps to this one on phones. */}
+            {promo?.mobileImagePath && (
+              <Image
+                className="index2PromoMobile"
+                src={promo.mobileImagePath}
+                alt={alt}
+                width={900}
+                height={1200}
+                sizes="100vw"
+              />
+            )}
+          </div>
+          <div className="cs_promo_content">
+            <span className="cs_promo_label cs_fs_22 cs_medium cs_primary_font cs_primary_color">
+              Special Offer
+            </span>
+            <h2 className="cs_promo_title cs_fs_36 cs_semibold">
+              <Link
+                href={promo?.linkUrl || "/shop"}
+                style={bannerTextStyle(promo?.textColor)}
+              >
+                {promo?.heading || "Up to 20% Off"}
+              </Link>
+            </h2>
+            <p
+              className="cs_promo_desc cs_fs_18 mb-0"
+              style={bannerTextStyle(promo?.textColor)}
+            >
+              {promo?.copy ||
+                "Exclusive collection for your forever moment. Complimentary engraving."}
+            </p>
+            <Link
+              href={promo?.linkUrl || "/shop"}
+              className="cs_promo_btn cs_medium"
+            >
+              Shop Now
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function Index2Home({
   banners,
   categories,
@@ -877,7 +942,6 @@ export function Index2Home({
 }: Index2HomeProps) {
   const site = useSiteSettings();
   const promo = banners.find((banner) => banner.placement === "homepage_promo");
-  const promoImage = promo?.imagePath || "/assets/img/offer-banner-1.jpg";
   const allNew = newArrivals.length ? newArrivals : featured;
   const allTrending = trending.length ? trending : featured;
 
@@ -1008,47 +1072,7 @@ export function Index2Home({
         </section>
       )}
 
-      <section className="cs_offer_section pb-0 cs_section_padding">
-        <div className="container">
-          <div className="cs_product_promo_2">
-            <div className="cs_promo_bg">
-              <Image
-                src={promoImage}
-                alt={promo?.heading || "Jewellery special offer"}
-                width={1320}
-                height={480}
-                sizes="100vw"
-              />
-            </div>
-            <div className="cs_promo_content">
-              <span className="cs_promo_label cs_fs_22 cs_medium cs_primary_font cs_primary_color">
-                Special Offer
-              </span>
-              <h2 className="cs_promo_title cs_fs_36 cs_semibold">
-                <Link
-                  href={promo?.linkUrl || "/shop"}
-                  style={bannerTextStyle(promo?.textColor)}
-                >
-                  {promo?.heading || "Up to 20% Off"}
-                </Link>
-              </h2>
-              <p
-                className="cs_promo_desc cs_fs_18 mb-0"
-                style={bannerTextStyle(promo?.textColor)}
-              >
-                {promo?.copy ||
-                  "Exclusive collection for your forever moment. Complimentary engraving."}
-              </p>
-              <Link
-                href={promo?.linkUrl || "/shop"}
-                className="cs_promo_btn cs_medium"
-              >
-                Shop Now
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <HomePromo promo={promo} />
 
       {allNew.length > 0 && (
         <section className="cs_new_collection pb-0 cs_section_padding">
