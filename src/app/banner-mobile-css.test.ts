@@ -62,3 +62,17 @@ describe("home banner images on phones", () => {
     expect(rule(phone, ".index2PromoMobile")).toContain("display: block");
   });
 });
+
+describe("banners without text", () => {
+  it("the hero keeps the shape of its image instead of shrinking to nothing", () => {
+    const general = rule(topLevel, ".index2Home .index2HeroImageOnly .cs_hero_content");
+    expect(general).toContain("height: auto");
+    expect(general).toContain("padding: 0");
+    expect(general).toContain("aspect-ratio: 1600 / 750");
+    expect(rule(phone, ".index2Home .index2HeroPortrait .cs_hero_content")).toContain("aspect-ratio: 900 / 1200");
+  });
+
+  it("the shop banner is not darkened", () => {
+    expect(rule(topLevel, ".shopPromoImageOnly::after")).toContain("content: none");
+  });
+});

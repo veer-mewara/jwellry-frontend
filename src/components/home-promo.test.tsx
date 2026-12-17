@@ -29,11 +29,13 @@ describe("home page promo banner", () => {
     expect(container.querySelector("img.index2PromoMobile")?.getAttribute("src")).toBe("/media/banners/festive-mobile.jpg");
   });
 
-  it("shows only the desktop image when there is no mobile image", () => {
+  it("shows the desktop image on phones too when there is no mobile image", () => {
     const { container } = render(<HomePromo promo={promo()} />);
 
     expect(container.querySelectorAll("img")).toHaveLength(1);
-    expect(container.querySelector("img.index2PromoDesktop")?.getAttribute("src")).toBe("/media/banners/festive.jpg");
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("/media/banners/festive.jpg");
+    // globals.css hides index2PromoDesktop on phones, so it must not be set without a mobile image.
+    expect(container.querySelector("img.index2PromoDesktop")).toBeNull();
   });
 
   it("shows the heading, text and link from the admin", () => {
@@ -41,6 +43,33 @@ describe("home page promo banner", () => {
 
     expect(screen.getByRole("link", { name: "Festive gold, 15% off making" }).getAttribute("href")).toBe("/shop?collection=festive");
     expect(screen.getByText("Until Diwali.")).toBeTruthy();
+  });
+
+  it("shows only the image, linked, when the heading and text are empty", () => {
+    const { container } = render(<HomePromo promo={promo({ heading: null, copy: " " })} />);
+
+    expect(container.textContent).toBe("");
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Festive offer" }).getAttribute("href")).toBe("/shop?collection=festive");
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("/media/banners/festive.jpg");
+  });
+
+  it("is not a link when there is no text and no link", () => {
+    render(<HomePromo promo={promo({ heading: null, copy: null, linkUrl: null })} />);
+
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByRole("img", { name: "Festive offer" })).toBeTruthy();
+  });
+
+  it("leaves out just the part that is empty", () => {
+    const { container, rerender } = render(<HomePromo promo={promo({ heading: null })} />);
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.queryByText("Special Offer")).toBeNull();
+    expect(screen.getByText("Until Diwali.")).toBeTruthy();
+
+    rerender(<HomePromo promo={promo({ copy: null })} />);
+    expect(screen.getByRole("heading", { name: "Festive gold, 15% off making" })).toBeTruthy();
+    expect(container.querySelector(".cs_promo_desc")).toBeNull();
   });
 
   it("falls back to the theme offer when there is no promo banner", () => {

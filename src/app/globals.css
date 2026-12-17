@@ -1535,6 +1535,23 @@ img {
   background: linear-gradient(90deg, rgba(17, 12, 9, .8), rgba(17, 12, 9, .08));
 }
 
+/* The shading is for reading the text; without text the photo is shown as it is. */
+.shopPromoImageOnly::after {
+  content: none;
+}
+
+/* A banner without text: the whole image is the link. */
+.bannerImageLink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.bannerImageLink:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -6px;
+}
+
 .shopPromo > img {
   object-fit: cover;
 }
@@ -3112,6 +3129,30 @@ body:has(.index2Home) > main {
 @media (max-width: 650px) {
   .index2HeroSlide {
     background-image: var(--hero-image-mobile, var(--hero-image));
+  }
+}
+
+/* The theme sizes these by their text; without text they would be a thin strip. The hero takes
+   the shape the admin asks for: 1600 x 750, and 900 x 1200 for the mobile image on phones. */
+.index2Home .index2HeroImageOnly .cs_hero_content {
+  height: auto;
+  padding: 0;
+  aspect-ratio: 1600 / 750;
+}
+
+@media (max-width: 650px) {
+  .index2Home .index2HeroPortrait .cs_hero_content {
+    aspect-ratio: 900 / 1200;
+  }
+}
+
+.index2Home .index2PromoImageOnly {
+  min-height: 436px;
+}
+
+@media (max-width: 991px) {
+  .index2Home .index2PromoImageOnly {
+    min-height: 320px;
   }
 }
 

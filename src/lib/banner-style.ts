@@ -10,6 +10,11 @@ export function bannerTextStyle(color: string | null | undefined): CSSProperties
   return color && HEX_COLOUR.test(color) ? { color } : undefined;
 }
 
+/** A banner's heading or short text, or null when the admin left it empty, so it is not shown. */
+export function bannerText(text: string | null | undefined): string | null {
+  return text?.trim() || null;
+}
+
 /**
  * A banner image address as a quoted CSS url("..."), for background images set from the API.
  * Quotes, backslashes and line breaks are escaped so the address cannot close the url() and add

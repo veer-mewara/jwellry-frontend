@@ -78,3 +78,71 @@ describe("HeroSlider images", () => {
     expect(slide(container).style.getPropertyValue("--hero-image")).toContain('\\"');
   });
 });
+
+describe("HeroSlider optional text", () => {
+  it.each([
+    ["missing", null],
+    ["empty", ""],
+    ["only spaces", "   "],
+  ])("shows only the image when the heading and text are %s", (_, empty) => {
+    const { container } = render(<HeroSlider banners={[hero({ heading: empty, copy: empty })]} />);
+
+    expect(container.textContent).toBe("");
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect((container.querySelector(".index2HeroSlide") as HTMLElement).style.getPropertyValue("--hero-image")).toBe('url("/media/banners/celeste.jpg")');
+  });
+
+  it("takes its height from the image, not the text, when there is no text", () => {
+    const { container, rerender } = render(<HeroSlider banners={[hero({ heading: null, copy: null })]} />);
+    const classes = () => [...(container.querySelector(".index2HeroSlide") as HTMLElement).classList];
+    expect(classes()).toContain("index2HeroImageOnly");
+    expect(classes()).not.toContain("index2HeroPortrait");
+
+    rerender(<HeroSlider banners={[hero({ heading: null, copy: null, mobileImagePath: "/media/banners/celeste-mobile.jpg" })]} />);
+    expect(classes()).toContain("index2HeroPortrait");
+
+    rerender(<HeroSlider banners={[hero({ mobileImagePath: "/media/banners/celeste-mobile.jpg" })]} />);
+    expect(classes()).not.toContain("index2HeroImageOnly");
+    expect(classes()).not.toContain("index2HeroPortrait");
+  });
+
+  it("makes the whole image the link when there is no text", () => {
+    render(<HeroSlider banners={[hero({ heading: null, copy: null, linkUrl: "/collections/bridal" })]} />);
+
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute("href")).toBe("/collections/bridal");
+    expect(links[0].getAttribute("aria-label")).toBe("Celeste shop collection");
+  });
+
+  it("is a plain described image when there is no text and no link", () => {
+    render(<HeroSlider banners={[hero({ heading: null, copy: null, linkUrl: null })]} />);
+
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByRole("img", { name: "Celeste shop collection" })).toBeTruthy();
+  });
+
+  it("shows no heading or name when only the short text is filled in", () => {
+    render(<HeroSlider banners={[hero({ heading: null })]} />);
+
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.queryByText("Celeste shop collection")).toBeNull();
+    expect(screen.getByText("Modern heirlooms for the moments that stay with you.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Shop Now" })).toBeTruthy();
+  });
+
+  it("shows no stand-in text when only the heading is filled in", () => {
+    const { container } = render(<HeroSlider banners={[hero({ copy: null })]} />);
+
+    expect(screen.getByRole("heading", { name: "The Celeste collection" })).toBeTruthy();
+    expect(screen.getByText("Celeste shop collection")).toBeTruthy();
+    expect(container.querySelector(".cs_hero_subtitle")).toBeNull();
+  });
+
+  it("keeps the theme text when there is no hero banner at all", () => {
+    render(<HeroSlider banners={[]} />);
+
+    expect(screen.getByRole("heading", { name: "Timeless Elegance in Every Piece" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Shop Now" })).toBeTruthy();
+  });
+});

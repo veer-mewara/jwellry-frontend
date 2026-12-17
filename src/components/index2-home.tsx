@@ -11,7 +11,7 @@ import type {
   StorefrontTestimonial,
 } from "@/lib/catalog-api";
 import { formatINR, getProductPrice } from "@/lib/pricing";
-import { bannerTextStyle, cssImageUrl } from "@/lib/banner-style";
+import { bannerText, bannerTextStyle, cssImageUrl } from "@/lib/banner-style";
 import { useSiteSettings } from "@/components/site-settings-provider";
 import { useStore } from "@/components/store-provider";
 import { NewsletterForm } from "@/components/newsletter-form";
@@ -798,6 +798,17 @@ export function HeroSlider({ banners }: Pick<Index2HomeProps, "banners">) {
   const slideCount = slides.length;
   const currentIndex = slideCount ? activeIndex % slideCount : 0;
   const hero = slides[currentIndex];
+  // The theme's own text is only for a home page without any hero banner; a banner shows just
+  // what was filled in, and only its image when that is nothing.
+  const heading = hero ? bannerText(hero.heading) : "Timeless Elegance in Every Piece";
+  const copy = hero
+    ? bannerText(hero.copy)
+    : "Handcrafted masterpieces with brilliant diamonds and hallmarked gold.";
+  const imageOnly = !heading && !copy;
+  // The theme sizes the hero by its text; without any, globals.css gives it the image's shape.
+  const imageOnlyClass = imageOnly
+    ? ` index2HeroImageOnly${hero.mobileImagePath ? " index2HeroPortrait" : ""}`
+    : "";
 
   useEffect(() => {
     if (slideCount < 2) return;
@@ -816,7 +827,7 @@ export function HeroSlider({ banners }: Pick<Index2HomeProps, "banners">) {
       aria-label="Featured jewellery collections"
     >
       <div
-        className="cs_hero_content_wrap cs_bg_filed index2HeroSlide"
+        className={`cs_hero_content_wrap cs_bg_filed index2HeroSlide${imageOnlyClass}`}
         key={hero?.id || "default-hero"}
         // globals.css shows --hero-image, and on phones --hero-image-mobile when the banner has one.
         style={
@@ -826,44 +837,58 @@ export function HeroSlider({ banners }: Pick<Index2HomeProps, "banners">) {
           } as CSSProperties
         }
       >
+        {/* Kept when there is only an image: it gives the banner its height (globals.css). */}
         <div className="cs_hero_content">
-          <div className="container-fluid">
-            <div className="cs_hero_slide_in">
-              <div className="cs_hero_text">
-                <p className="cs_hero_label cs_fs_14">
-                  {hero?.name || "New Heirloom Collection"}
-                </p>
-                <h1
-                  className="cs_hero_title cs_fs_90 cs_semibold"
-                  style={bannerTextStyle(hero?.textColor)}
-                >
-                  {hero?.heading || "Timeless Elegance in Every Piece"}
-                </h1>
-                <p
-                  className="cs_hero_subtitle cs_fs_18"
-                  style={bannerTextStyle(hero?.textColor)}
-                >
-                  {hero?.copy ||
-                    "Handcrafted masterpieces with brilliant diamonds and hallmarked gold."}
-                </p>
-                <div className="cs_hero_btns">
-                  <Link
-                    href={hero?.linkUrl || "/shop"}
-                    className="cs_btn_style_1 cs_primary_bg cs_white_color"
-                  >
-                    Shop Now
-                  </Link>
-                  <Link
-                    href="/shop"
-                    className="cs_btn_style_1 cs_hero_btn_outline"
-                  >
-                    Explore Collection
-                  </Link>
+          {!imageOnly && (
+            <div className="container-fluid">
+              <div className="cs_hero_slide_in">
+                <div className="cs_hero_text">
+                  {heading && (
+                    <>
+                      <p className="cs_hero_label cs_fs_14">
+                        {hero?.name || "New Heirloom Collection"}
+                      </p>
+                      <h1
+                        className="cs_hero_title cs_fs_90 cs_semibold"
+                        style={bannerTextStyle(hero?.textColor)}
+                      >
+                        {heading}
+                      </h1>
+                    </>
+                  )}
+                  {copy && (
+                    <p
+                      className="cs_hero_subtitle cs_fs_18"
+                      style={bannerTextStyle(hero?.textColor)}
+                    >
+                      {copy}
+                    </p>
+                  )}
+                  <div className="cs_hero_btns">
+                    <Link
+                      href={hero?.linkUrl || "/shop"}
+                      className="cs_btn_style_1 cs_primary_bg cs_white_color"
+                    >
+                      Shop Now
+                    </Link>
+                    <Link
+                      href="/shop"
+                      className="cs_btn_style_1 cs_hero_btn_outline"
+                    >
+                      Explore Collection
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
+        {imageOnly &&
+          (hero.linkUrl ? (
+            <Link className="bannerImageLink" href={hero.linkUrl} aria-label={hero.name} />
+          ) : (
+            <div className="bannerImageLink" role="img" aria-label={hero.name} />
+          ))}
       </div>
     </section>
   );
@@ -871,15 +896,22 @@ export function HeroSlider({ banners }: Pick<Index2HomeProps, "banners">) {
 
 /** The offer banner on the home page: the admin's "Homepage promo" banner, or the theme's offer. */
 export function HomePromo({ promo }: { promo: StorefrontBanner | undefined }) {
-  const alt = promo?.heading || "Jewellery special offer";
+  // As in the hero: the theme's text only without a promo banner, otherwise just what was filled in.
+  const heading = promo ? bannerText(promo.heading) : "Up to 20% Off";
+  const copy = promo
+    ? bannerText(promo.copy)
+    : "Exclusive collection for your forever moment. Complimentary engraving.";
+  const imageOnly = !heading && !copy;
+  const alt = promo ? heading || promo.name : "Jewellery special offer";
 
   return (
     <section className="cs_offer_section pb-0 cs_section_padding">
       <div className="container">
-        <div className="cs_product_promo_2">
+        <div className={`cs_product_promo_2${imageOnly ? " index2PromoImageOnly" : ""}`}>
           <div className="cs_promo_bg">
             <Image
-              className="index2PromoDesktop"
+              // Hidden on phones by globals.css, so only when there is a mobile image to show instead.
+              className={promo?.mobileImagePath ? "index2PromoDesktop" : undefined}
               src={promo?.imagePath || "/assets/img/offer-banner-1.jpg"}
               alt={alt}
               width={1320}
@@ -898,32 +930,43 @@ export function HomePromo({ promo }: { promo: StorefrontBanner | undefined }) {
               />
             )}
           </div>
-          <div className="cs_promo_content">
-            <span className="cs_promo_label cs_fs_22 cs_medium cs_primary_font cs_primary_color">
-              Special Offer
-            </span>
-            <h2 className="cs_promo_title cs_fs_36 cs_semibold">
+          {imageOnly ? (
+            promo?.linkUrl && (
+              <Link className="bannerImageLink" href={promo.linkUrl} aria-label={promo.name} />
+            )
+          ) : (
+            <div className="cs_promo_content">
+              {heading && (
+                <>
+                  <span className="cs_promo_label cs_fs_22 cs_medium cs_primary_font cs_primary_color">
+                    Special Offer
+                  </span>
+                  <h2 className="cs_promo_title cs_fs_36 cs_semibold">
+                    <Link
+                      href={promo?.linkUrl || "/shop"}
+                      style={bannerTextStyle(promo?.textColor)}
+                    >
+                      {heading}
+                    </Link>
+                  </h2>
+                </>
+              )}
+              {copy && (
+                <p
+                  className="cs_promo_desc cs_fs_18 mb-0"
+                  style={bannerTextStyle(promo?.textColor)}
+                >
+                  {copy}
+                </p>
+              )}
               <Link
                 href={promo?.linkUrl || "/shop"}
-                style={bannerTextStyle(promo?.textColor)}
+                className="cs_promo_btn cs_medium"
               >
-                {promo?.heading || "Up to 20% Off"}
+                Shop Now
               </Link>
-            </h2>
-            <p
-              className="cs_promo_desc cs_fs_18 mb-0"
-              style={bannerTextStyle(promo?.textColor)}
-            >
-              {promo?.copy ||
-                "Exclusive collection for your forever moment. Complimentary engraving."}
-            </p>
-            <Link
-              href={promo?.linkUrl || "/shop"}
-              className="cs_promo_btn cs_medium"
-            >
-              Shop Now
-            </Link>
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </section>
