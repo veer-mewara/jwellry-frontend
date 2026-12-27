@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Fragment } from "react";
 import { ContactForm } from "@/components/contact-form";
 import { getPublicSettings } from "@/lib/public-settings";
 
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Get in touch with the team for questions about our jewellery, your order or a custom piece. Visit us in Pali or send a message.",
+    "Get in touch with the team for questions about our jewellery, your order or a custom piece. Visit our store or send a message.",
 };
 
 
 
 export default async function ContactPage() {
   const { site } = await getPublicSettings();
+  const addressLines = site.address.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   return (
     <>
 
@@ -36,7 +38,14 @@ export default async function ContactPage() {
                   <i className="ri-map-pin-line"></i>
                   <div>
                     <h4>Visit Us</h4>
-                    <p>Shop no 1, opp Aishwarya college,<br/>Naya Goan Road Pali 306401</p>
+                    <p>
+                      {addressLines.map((line, index) => (
+                        <Fragment key={index}>
+                          {index > 0 && <br />}
+                          {line}
+                        </Fragment>
+                      ))}
+                    </p>
                   </div>
                 </div>
                 

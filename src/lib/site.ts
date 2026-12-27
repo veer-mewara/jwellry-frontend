@@ -9,4 +9,6 @@ export const siteConfig = {
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "+91 9251155011",
   instagramUrl: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "",
   facebookUrl: process.env.NEXT_PUBLIC_FACEBOOK_URL || "",
+  /** Contact Us page address; each line break starts a new line there. */
+  address: process.env.NEXT_PUBLIC_STORE_ADDRESS || "Shop no 1, opp Aishwarya college,\nNaya Goan Road Pali 306401",
 };

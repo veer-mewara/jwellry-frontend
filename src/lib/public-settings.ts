@@ -13,6 +13,8 @@ interface ApiPublicSettings {
     whatsapp_number?: string | null;
     instagram_url?: string | null;
     facebook_url?: string | null;
+    /** Shop address, else the registered address; may contain line breaks. */
+    address?: string | null;
   } | null;
   analytics?: {
     ga_measurement_id?: string | null;
@@ -52,6 +54,8 @@ export interface SiteSettings {
   whatsappNumber: string;
   instagramUrl: string;
   facebookUrl: string;
+  /** Shown on the Contact Us page; each line break starts a new line. */
+  address: string;
   gaMeasurementId: string;
   googleSiteVerification: string;
 }
@@ -134,6 +138,7 @@ export const getPublicSettings = cache(async (): Promise<PublicSettings> => {
       whatsappNumber: pick(store.whatsapp_number, siteConfig.whatsappNumber),
       instagramUrl: pick(store.instagram_url, siteConfig.instagramUrl),
       facebookUrl: pick(store.facebook_url, siteConfig.facebookUrl),
+      address: pick(store.address, siteConfig.address),
       gaMeasurementId: pick(analytics.ga_measurement_id, process.env.NEXT_PUBLIC_GA_ID || ""),
       googleSiteVerification: pick(
         analytics.google_site_verification,
