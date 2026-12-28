@@ -760,7 +760,7 @@ export function AccountView() {
         }
         .premiumAuthImage {
           flex: 1;
-          background: url('/assets/img/login-img.jpg') center/cover no-repeat;
+          background: url('/assets/img/login-cover.jpg') center/cover no-repeat;
           position: relative;
           display: none;
         }

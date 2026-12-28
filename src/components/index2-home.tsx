@@ -1016,7 +1016,7 @@ export function Index2Home({
           <div className="cs_about_in">
             <div className="cs_about_thumb">
               <Image
-                src="/assets/img/our-story-1.png"
+                src="/assets/img/our-story-main.jpg"
                 alt="Handcrafted jewellery"
                 width={662}
                 height={738}
@@ -1193,10 +1193,7 @@ export function Index2Home({
                   </p>
                 </div>
               </div>
-              <div
-                className="cs_why_different_card cs_white_bg"
-                style={{ maxWidth: "648px" }}
-              >
+              <div className="cs_why_different_card cs_white_bg">
                 <h3 className="cs_card_title cs_fs_22 cs_medium">
                   Our Promise to You
                 </h3>
@@ -1249,10 +1246,10 @@ export function Index2Home({
             </div>
             <div className="cs_why_different_thumb">
               <Image
-                src="/assets/img/why-sonaaro.png"
+                src="/assets/img/why-sonaaro-main.jpg"
                 alt="Woman wearing fine jewellery"
-                width={620}
-                height={665}
+                width={800}
+                height={1000}
               />
             </div>
           </div>

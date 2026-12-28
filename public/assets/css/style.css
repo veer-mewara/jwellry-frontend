@@ -1671,7 +1671,7 @@ label {
 }
 .cs_footer_style_1 .cs_footer_widget .cs_footer_logo, .cs_footer_style_5 .cs_footer_widget .cs_footer_logo, .cs_footer_style_4 .cs_footer_widget .cs_footer_logo, .cs_footer_style_3 .cs_footer_widget .cs_footer_logo, .cs_footer_style_2 .cs_footer_widget .cs_footer_logo {
   display: block;
-  max-width: 100px;
+  max-width: 160px;
   margin-bottom: 28px;
 }
 .cs_footer_style_1 .cs_footer_widget .cs_footer_widget_title, .cs_footer_style_5 .cs_footer_widget .cs_footer_widget_title, .cs_footer_style_4 .cs_footer_widget .cs_footer_widget_title, .cs_footer_style_3 .cs_footer_widget .cs_footer_widget_title, .cs_footer_style_2 .cs_footer_widget .cs_footer_widget_title {
@@ -2763,13 +2763,14 @@ label {
 ===============================================*/
 .cs_why_different .cs_why_different_in {
   display: grid;
-  grid-template-columns: minmax(0, 784fr) minmax(0, 536fr);
+  grid-template-columns: minmax(0, 720fr) minmax(0, 600fr);
 }
 .cs_why_different .cs_why_different_content {
   display: flex;
   gap: 24px;
   flex-direction: column;
-  padding: 110px 24px 106px 112px;
+  justify-content: center;
+  padding: 64px;
 }
 .cs_why_different .cs_section_heading_style_1 .cs_section_title {
   margin-bottom: 12px;
@@ -2778,7 +2779,6 @@ label {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
-  max-width: 648px;
 }
 .cs_why_different .cs_why_different_card {
   padding: 24px 24px 28px;
@@ -2788,6 +2788,14 @@ label {
 }
 .cs_why_different .cs_why_different_card .cs_card_text {
   color: var(--secondary-color);
+}
+.cs_why_different .cs_funfact_list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 24px 0;
+}
+.cs_why_different .cs_funfact_list .cs_funfact:nth-child(n) {
+  display: block;
+  padding: 0 20px;
 }
 .cs_why_different .cs_why_different_thumb {
   position: relative;
@@ -2809,7 +2817,7 @@ label {
 }
 @media (max-width: 1199px) {
   .cs_why_different .cs_why_different_content {
-    padding: 48px;
+    padding: 40px 32px;
   }
   .cs_why_different .cs_why_different_card {
     padding: 20px 15px 24px;
@@ -2839,6 +2847,12 @@ label {
   }
   .cs_why_different .cs_why_different_cards {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 575px) {
+  .cs_why_different .cs_funfact_list {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 }
 

@@ -3184,14 +3184,16 @@ body:has(.index2Home) > main {
 
 /* Contact Page Custom Styles */
 .contact-page-wrapper {
+  display: flow-root;
   background-color: #FAFAFA;
   color: #2D2D2D;
   font-family: var(--sans);
 }
 .hero-section {
   position: relative;
-  height: 55vh;
-  min-height: 450px;
+  min-height: 420px;
+  /* Top space clears the fixed site header (about 140px, 110px on small screens). */
+  padding: 200px 0 160px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3203,7 +3205,7 @@ body:has(.index2Home) > main {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(32, 27, 24, 0.4), rgba(32, 27, 24, 0.85));
+  background: linear-gradient(to bottom, rgba(32, 27, 24, 0.62), rgba(32, 27, 24, 0.8));
   z-index: 1;
 }
 .hero-img {
@@ -3219,14 +3221,15 @@ body:has(.index2Home) > main {
 }
 .hero-content h1 {
   font-family: var(--serif);
-  font-size: clamp(3rem, 6vw, 5rem);
+  color: #fff;
+  font-size: clamp(2.5rem, 5vw, 4rem);
   font-weight: 500;
   margin-bottom: 1rem;
   letter-spacing: -0.02em;
 }
 .hero-content p {
-  font-size: 1.15rem;
-  opacity: 0.9;
+  font-size: 1.1rem;
+  margin-bottom: 0;
   line-height: 1.6;
 }
 
@@ -3264,9 +3267,9 @@ body:has(.index2Home) > main {
   color: #e4d8cc; 
 }
 
-.contact-info > p {
-  color: #a79e95;
-  margin-bottom: 3.5rem;
+.contact-info > div > p {
+  color: #d6ccc2;
+  margin-bottom: 2.5rem;
   line-height: 1.7;
   font-size: 15px;
 }
@@ -3274,7 +3277,16 @@ body:has(.index2Home) > main {
 .info-item {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 2.2rem;
+  margin-bottom: 1.75rem;
+}
+
+.info-item:last-child {
+  margin-bottom: 0;
+}
+
+/* The theme hides every <br> on small screens, which ran address lines together. */
+.info-item br {
+  display: inline;
 }
 
 .info-item i {
@@ -3288,8 +3300,8 @@ body:has(.index2Home) > main {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.15em;
-  margin-bottom: 0.5rem;
-  color: #8c8278;
+  margin-bottom: 0.4rem;
+  color: #cfb196;
   font-weight: 600;
 }
 
@@ -3299,6 +3311,8 @@ body:has(.index2Home) > main {
   transition: color 0.3s ease;
   line-height: 1.6;
   font-size: 15px;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
 }
 
 .info-item a:hover {
@@ -3306,7 +3320,7 @@ body:has(.index2Home) > main {
 }
 
 .contact-form-wrapper {
-  padding: 70px 80px;
+  padding: 70px 64px;
   background: #ffffff;
 }
 
@@ -3320,7 +3334,7 @@ body:has(.index2Home) > main {
 
 .contact-form-wrapper > p {
   color: var(--muted);
-  margin-bottom: 3rem;
+  margin-bottom: 2.25rem;
   font-size: 15px;
 }
 
@@ -3399,17 +3413,29 @@ textarea.form-input-contact {
   .contact-grid {
     grid-template-columns: 1fr;
   }
+  .hero-section {
+    min-height: 340px;
+    padding: 154px 0 104px;
+  }
   .contact-container {
-    margin-top: -60px;
+    margin: -60px auto 60px;
   }
   .contact-form-wrapper {
-    padding: 50px 30px;
+    padding: 44px 30px;
   }
   .contact-info {
-    padding: 50px 30px;
+    padding: 44px 30px;
   }
+}
+
+@media (max-width: 575px) {
   .form-grid-contact {
     grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .submit-btn-contact {
+    width: 100%;
+    justify-content: center;
   }
 }
 
